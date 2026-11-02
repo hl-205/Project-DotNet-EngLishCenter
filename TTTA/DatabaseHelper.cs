@@ -27,6 +27,7 @@ namespace TTTA
                         TenKhoaHoc TEXT NOT NULL,
                         HocPhi REAL NOT NULL
                     );
+
                     CREATE TABLE IF NOT EXISTS TaiKhoan (
                         MaTK INTEGER PRIMARY KEY AUTOINCREMENT,
                         TenDangNhap TEXT NOT NULL UNIQUE,
@@ -48,6 +49,37 @@ namespace TTTA
                         SoDienThoai TEXT,
                         Email TEXT,
                         ChuyenMon TEXT
+                    );
+
+                    CREATE TABLE IF NOT EXISTS LopHoc (
+                        MaLop INTEGER PRIMARY KEY AUTOINCREMENT,
+                        TenLop TEXT NOT NULL,
+                        MaKhoaHoc INTEGER NOT NULL,
+                        MaPhong INTEGER NOT NULL,
+                        MaGV INTEGER NOT NULL,
+                        ThuHoc TEXT NOT NULL,
+                        CaHoc TEXT NOT NULL,
+                        NgayKhaiGiang TEXT,
+                        SiSoToiDa INTEGER DEFAULT 25,
+                        TrangThai TEXT DEFAULT 'Dang mo'
+                    );
+
+                    CREATE TABLE IF NOT EXISTS HocVien (
+                        MaHV INTEGER PRIMARY KEY AUTOINCREMENT,
+                        HoTenHV TEXT NOT NULL,
+                        NgaySinh TEXT,
+                        GioiTinh TEXT,
+                        SoDienThoai TEXT NOT NULL,
+                        Email TEXT,
+                        DiaChi TEXT,
+                        LaHocVienCu INTEGER DEFAULT 0
+                    );
+
+                    CREATE TABLE IF NOT EXISTS ChinhSachUuDai (
+                        MaUuDai INTEGER PRIMARY KEY AUTOINCREMENT,
+                        TenUuDai TEXT NOT NULL,
+                        PhanTramGiam REAL NOT NULL,
+                        GhiChu TEXT
                     );";
 
                 using (var cmd = new SqliteCommand(sql, conn))
