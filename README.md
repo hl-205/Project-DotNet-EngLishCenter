@@ -1,4 +1,11 @@
-Sử dụng môi trường code là JetBrain Rider
-Cài đặt dotnet SDK là 8.0.x
-Cài đặt database là DB-Browser-for-SQLite
-Nếu chưa có Nuget khi pull code về thì tìm và tải Microsoft.Data.Sqlite bản 8.0.x (bản 8. nào cao nhất) 
+# Hướng dẫn thiết lập dự án
+
+### 🛠️ Môi trường phát triển
+* **IDE:** JetBrains Rider
+* **.NET SDK:** Phiên bản 8.0.x
+* **Database:** DB-Browser-for-SQLite
+
+### 📦 Lưu ý về Nuget Package
+Nếu sau khi `pull code` về máy mà hệ thống báo chưa có Nuget, bạn vui lòng thực hiện:
+1. Tìm và tải package: `Microsoft.Data.Sqlite`
+2. Chọn phiên bản: **8.0.x** (Phiên bản đầu 8 nào cao nhất)
