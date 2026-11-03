@@ -95,7 +95,7 @@ partial class TheoDoiCongNo
         this.cboTinhTrang.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 
         //nut loc va bo loc
-        this.btnLoc.Text = "Lọc danh sách";
+        this.btnLoc.Text = "Lọc DS";
         this.btnLoc.Location = new System.Drawing.Point(915, 30);
         this.btnLoc.Size = new System.Drawing.Size(125, 34);
 
