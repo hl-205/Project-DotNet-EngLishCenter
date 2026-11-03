@@ -19,6 +19,14 @@ partial class TheoDoiCongNo
     private System.Windows.Forms.ComboBox cboTinhTrang;
     private System.Windows.Forms.Button btnLoc;
     private System.Windows.Forms.Button btnBoLoc;
+    private System.Windows.Forms.Button btnXuatExcel;
+    private System.Windows.Forms.Label lblTongDuThu;
+    private System.Windows.Forms.Label lblTongDaThu;
+    private System.Windows.Forms.Label lblTongConNo;
+    private System.Windows.Forms.DataGridView dgvDanhSachCongNo;
+    private System.Windows.Forms.Button btnLapPhieuThu;
+    private System.Windows.Forms.Button btnInThongBao;
+    private System.Windows.Forms.Button btnDong;
 
     /// <summary>
     /// Clean up any resources being used.
@@ -108,6 +116,65 @@ partial class TheoDoiCongNo
         this.Controls.Add(this.grpBoLoc);
         this.Text = "Theo dõi và đôn đốc công nợ học phí";
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+        
+        //nut xuat excel
+        this.btnXuatExcel = new System.Windows.Forms.Button();
+        this.btnXuatExcel.Text = "Xuất Excel";
+        this.btnXuatExcel.Location = new System.Drawing.Point(815, 52);
+        this.btnXuatExcel.Size = new System.Drawing.Size(80, 22);
+        this.grpBoLoc.Controls.Add(this.btnXuatExcel);
+
+        //hien thi tong tien du thu, da thu va con no
+        this.lblTongDuThu = new System.Windows.Forms.Label();
+        this.lblTongDuThu.Text = "Tổng học phí dự thu: 0 đ";
+        this.lblTongDuThu.Location = new System.Drawing.Point(20, 105);
+        this.lblTongDuThu.AutoSize = true;
+        this.lblTongDuThu.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+
+        this.lblTongDaThu = new System.Windows.Forms.Label();
+        this.lblTongDaThu.Text = "Tổng tiền đã thu: 0 đ";
+        this.lblTongDaThu.Location = new System.Drawing.Point(340, 105);
+        this.lblTongDaThu.AutoSize = true;
+        this.lblTongDaThu.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+
+        this.lblTongConNo = new System.Windows.Forms.Label();
+        this.lblTongConNo.Text = "Tổng công nợ còn lại: 0 đ";
+        this.lblTongConNo.Location = new System.Drawing.Point(640, 105);
+        this.lblTongConNo.AutoSize = true;
+        this.lblTongConNo.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+
+        // bang danh sach hoc vien con cong no
+        this.dgvDanhSachCongNo = new System.Windows.Forms.DataGridView();
+        this.dgvDanhSachCongNo.Location = new System.Drawing.Point(15, 135);
+        this.dgvDanhSachCongNo.Size = new System.Drawing.Size(910, 355);
+        this.dgvDanhSachCongNo.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+        this.dgvDanhSachCongNo.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+        this.dgvDanhSachCongNo.ReadOnly = true;
+        this.dgvDanhSachCongNo.AllowUserToAddRows = false;
+
+        //cac btn chuc nang o duoi
+        this.btnLapPhieuThu = new System.Windows.Forms.Button();
+        this.btnLapPhieuThu.Text = "Lập phiếu thu tiếp theo";
+        this.btnLapPhieuThu.Location = new System.Drawing.Point(15, 505);
+        this.btnLapPhieuThu.Size = new System.Drawing.Size(170, 35);
+
+        this.btnInThongBao = new System.Windows.Forms.Button();
+        this.btnInThongBao.Text = "In thông báo nợ";
+        this.btnInThongBao.Location = new System.Drawing.Point(200, 505);
+        this.btnInThongBao.Size = new System.Drawing.Size(140, 35);
+
+        this.btnDong = new System.Windows.Forms.Button();
+        this.btnDong.Text = "Đóng cửa sổ";
+        this.btnDong.Location = new System.Drawing.Point(815, 505);
+        this.btnDong.Size = new System.Drawing.Size(110, 35);
+
+        this.Controls.Add(this.lblTongDuThu);
+        this.Controls.Add(this.lblTongDaThu);
+        this.Controls.Add(this.lblTongConNo);
+        this.Controls.Add(this.dgvDanhSachCongNo);
+        this.Controls.Add(this.btnLapPhieuThu);
+        this.Controls.Add(this.btnInThongBao);
+        this.Controls.Add(this.btnDong);
     }
 
     #endregion
