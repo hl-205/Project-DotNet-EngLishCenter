@@ -80,6 +80,54 @@ namespace TTTA
                         TenUuDai TEXT NOT NULL,
                         PhanTramGiam REAL NOT NULL,
                         GhiChu TEXT
+                    );
+
+                    CREATE TABLE IF NOT EXISTS DangKyHoc (
+                        MaDangKy INTEGER PRIMARY KEY AUTOINCREMENT,
+                        MaHV INTEGER NOT NULL,
+                        MaLop INTEGER NOT NULL,
+                        NgayDangKy TEXT NOT NULL,
+                        MaUuDai INTEGER,
+                        TongHocPhi REAL NOT NULL,
+                        SoTienGiam REAL DEFAULT 0,
+                        HocPhiPhaiDong REAL NOT NULL,
+                        DaDong REAL DEFAULT 0,
+                        ConNo REAL NOT NULL,
+                        TrangThaiDong TEXT
+                    );
+
+                    CREATE TABLE IF NOT EXISTS PhieuThuHocPhi (
+                        MaPhieuThu INTEGER PRIMARY KEY AUTOINCREMENT,
+                        MaDangKy INTEGER NOT NULL,
+                        DotDong INTEGER NOT NULL,
+                        NgayThu TEXT NOT NULL,
+                        SoTienThu REAL NOT NULL,
+                        HinhThucThanhToan TEXT DEFAULT 'Tien mat',
+                        NguoiThu TEXT,
+                        GhiChu TEXT
+                    );
+
+                    CREATE TABLE IF NOT EXISTS DiemDanh (
+                        MaDiemDanh INTEGER PRIMARY KEY AUTOINCREMENT,
+                        MaLop INTEGER NOT NULL,
+                        MaHV INTEGER NOT NULL,
+                        NgayDiemDanh TEXT NOT NULL,
+                        BuoiSo INTEGER NOT NULL,
+                        TrangThai TEXT NOT NULL,
+                        DaNhacNho INTEGER DEFAULT 0,
+                        GhiChu TEXT
+                    );
+
+                    CREATE TABLE IF NOT EXISTS KetQuaHocTap (
+                        MaKetQua INTEGER PRIMARY KEY AUTOINCREMENT,
+                        MaLop INTEGER NOT NULL,
+                        MaHV INTEGER NOT NULL,
+                        DiemGiuaKy REAL DEFAULT 0,
+                        DiemCuoiKy REAL DEFAULT 0,
+                        DiemTrungBinh REAL DEFAULT 0,
+                        XepLoai TEXT,
+                        DuDieuKienCapChungNhan INTEGER DEFAULT 0,
+                        NgayCapChungNhan TEXT
                     );";
 
                 using (var cmd = new SqliteCommand(sql, conn))
