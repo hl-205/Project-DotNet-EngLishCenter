@@ -23,3 +23,6 @@ Nếu muốn test chạy thử các windowform để kiểm tra xem đạt yêu 
 ### MERGE CODE
 * Khi **Push** code lên và tạo **Pull Request**, phải đảm bảo không có **CONFLICT** mới được phép **MERGE**
 
+### CODE
+* Luôn phải liên tục đảm bảo cập nhật code mới nhất trước khi bắt đầu thực hiện code của mình
+* Sử dụng lệnh **GIT PULL** 
