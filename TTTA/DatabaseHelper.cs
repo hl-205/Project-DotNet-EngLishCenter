@@ -134,6 +134,62 @@ namespace TTTA
                 {
                     cmd.ExecuteNonQuery();
                 }
+                
+                using (var cmd = new SqliteCommand(sql, conn))
+                {
+                    cmd.ExecuteNonQuery();
+                }
+
+                //ham them du lieu mau ban dau
+                ThemDuLieuMau(conn);
+            }
+        }
+        
+        private static void ThemDuLieuMau(SqliteConnection conn)
+        {
+            //neu co tai khoan roi thi khong them lai nua
+            using (var check = new SqliteCommand("SELECT COUNT(*) FROM TaiKhoan", conn))
+            {
+                long count = (long)check.ExecuteScalar();
+                if (count > 0) return;
+            }
+
+            string sqlMau = @"
+                INSERT INTO TaiKhoan (TenDangNhap, MatKhau, HoTen, VaiTro) VALUES
+                ('admin', '123', 'Nguyen Quan Tri', 'Admin'),
+                ('letan', '123', 'Le Thanh Nga', 'LeTan'),
+                ('giaovien', '123', 'Tran Minh Tuan', 'GiaoVien');
+
+                INSERT INTO KhoaHoc (TenKhoaHoc, MucTieuDauRa, SoBuoiHoc, HocPhiGoc, MoTa) VALUES
+                ('TOEIC 550+', 'TOEIC 550', 24, 4500000, 'Luyen thi TOEIC co ban'),
+                ('IELTS 6.5+', 'IELTS 6.5', 36, 8500000, 'Luyen thi IELTS cap toc');
+
+                INSERT INTO PhongHoc (TenPhong, SucChua, TrangThai) VALUES
+                ('PH-101', 25, 'Hoat dong'),
+                ('PH-201', 30, 'Hoat dong');
+
+                INSERT INTO GiaoVien (HoTenGV, SoDienThoai, Email, ChuyenMon) VALUES
+                ('Nguyen Thuy Linh', '0912345678', 'linh@ttta.edu.vn', 'IELTS'),
+                ('Tran Minh Tuan', '0903456789', 'tuan@ttta.edu.vn', 'TOEIC');
+
+                INSERT INTO ChinhSachUuDai (TenUuDai, PhanTramGiam, GhiChu) VALUES
+                ('Khong uu dai', 0, 'Hoc vien moi'),
+                ('Hoc vien cu', 10, 'Giam 10% cho hoc vien cu'),
+                ('Dang ky nhom', 15, 'Giam 15% nhom 3 nguoi');
+
+                INSERT INTO LopHoc (TenLop, MaKhoaHoc, MaPhong, MaGV, ThuHoc, CaHoc, NgayKhaiGiang) VALUES
+                ('IELTS-6.5-K24', 2, 2, 1, 'T2-T4-T6', 'Ca 2 (19:30-21:00)', '2026-05-15'),
+                ('TOEIC-550-K12', 1, 1, 2, 'T3-T5-T7', 'Ca 1 (18:00-19:30)', '2026-05-18');
+
+                INSERT INTO HocVien (HoTenHV, NgaySinh, GioiTinh, SoDienThoai, Email, DiaChi, LaHocVienCu) VALUES
+                ('Hoang Anh Dung', '2004-08-12', 'Nam', '0987654321', 'dung@gmail.com', 'TP.HCM', 1),
+                ('Tran Mai Phuong', '2003-11-25', 'Nu', '0912889900', 'phuong@gmail.com', 'Dong Nai', 0),
+                ('Pham Thuy Hang', '2005-09-19', 'Nu', '0978445566', 'hang@gmail.com', 'Binh Duong', 0);
+            ";
+
+            using (var cmd = new SqliteCommand(sqlMau, conn))
+            {
+                cmd.ExecuteNonQuery();
             }
         }
     }
