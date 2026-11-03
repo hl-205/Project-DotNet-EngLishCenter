@@ -120,8 +120,8 @@ partial class TheoDoiCongNo
         //nut xuat excel
         this.btnXuatExcel = new System.Windows.Forms.Button();
         this.btnXuatExcel.Text = "Xuất Excel";
-        this.btnXuatExcel.Location = new System.Drawing.Point(815, 52);
-        this.btnXuatExcel.Size = new System.Drawing.Size(80, 22);
+        this.btnXuatExcel.Location = new System.Drawing.Point(355, 505);
+        this.btnXuatExcel.Size = new System.Drawing.Size(120, 35);
         this.grpBoLoc.Controls.Add(this.btnXuatExcel);
 
         //hien thi tong tien du thu, da thu va con no
