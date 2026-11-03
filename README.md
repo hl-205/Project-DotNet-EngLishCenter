@@ -18,4 +18,8 @@ Nếu muốn test chạy thử các windowform để kiểm tra xem đạt yêu 
 4. **KHI ĐÃ TEST XONG THÌ PHẢI XÓA VÀ ĐỂ LẠI MẶC ĐỊNH LÀ "new Form1()"** 
 
 ### DATABASE đã được tạo sẵn trong code, pull về chạy là sẽ tự khởi tạo 
+1. Tạo các windowform phải đảm bảo data phải được load từ database lên, không phải data cứng (không thao tác được) 
+
+### MERGE CODE
+* Khi **Push** code lên và tạo **Pull Request**, phải đảm bảo không có **CONFLICT** mới được phép **MERGE**
 
