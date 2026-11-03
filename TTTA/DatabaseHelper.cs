@@ -132,11 +132,6 @@ namespace TTTA
                         DuDieuKienCapChungNhan INTEGER DEFAULT 0,
                         NgayCapChungNhan TEXT
                     );";
-
-                using (var cmd = new SqliteCommand(sql, conn))
-                {
-                    cmd.ExecuteNonQuery();
-                }
                 
                 using (var cmd = new SqliteCommand(sql, conn))
                 {
