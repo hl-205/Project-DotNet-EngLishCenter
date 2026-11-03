@@ -185,6 +185,28 @@ namespace TTTA
                 ('Hoang Anh Dung', '2004-08-12', 'Nam', '0987654321', 'dung@gmail.com', 'TP.HCM', 1),
                 ('Tran Mai Phuong', '2003-11-25', 'Nu', '0912889900', 'phuong@gmail.com', 'Dong Nai', 0),
                 ('Pham Thuy Hang', '2005-09-19', 'Nu', '0978445566', 'hang@gmail.com', 'Binh Duong', 0);
+
+                INSERT INTO DangKyHoc (MaHV, MaLop, NgayDangKy, MaUuDai, TongHocPhi, SoTienGiam, HocPhiPhaiDong, DaDong, ConNo, TrangThaiDong) VALUES
+                (1, 1, '2026-05-01', 2, 8500000, 850000, 7650000, 3825000, 3825000, 'Dong nhieu dot'),
+                (2, 2, '2026-05-02', 1, 4500000, 0, 4500000, 2000000, 2500000, 'Dong nhieu dot'),
+                (3, 1, '2026-05-03', 1, 8500000, 0, 8500000, 8500000, 0, 'Hoan tat');
+
+                INSERT INTO PhieuThuHocPhi (MaDangKy, DotDong, NgayThu, SoTienThu, HinhThucThanhToan, NguoiThu, GhiChu) VALUES
+                (1, 1, '2026-05-01', 3825000, 'Chuyen khoan', 'letan', 'Thu dot 1 lop IELTS'),
+                (2, 1, '2026-05-02', 2000000, 'Tien mat', 'letan', 'Thu dot 1 lop TOEIC'),
+                (3, 1, '2026-05-03', 8500000, 'Tien mat', 'admin', 'Dong du 1 lan');
+
+                INSERT INTO DiemDanh (MaLop, MaHV, NgayDiemDanh, BuoiSo, TrangThai, DaNhacNho, GhiChu) VALUES
+                (1, 1, '2026-05-15', 1, 'Co mat', 0, 'Dung gio'),
+                (1, 3, '2026-05-15', 1, 'Vang khong phep', 0, 'Nghi buoi 1'),
+                (1, 3, '2026-05-18', 2, 'Vang khong phep', 0, 'Nghi buoi 2'),
+                (1, 3, '2026-05-20', 3, 'Vang co phep', 1, 'Xin nghi om'),
+                (1, 3, '2026-05-22', 4, 'Vang khong phep', 0, 'Vang qua 3 buoi can nhac');
+
+                INSERT INTO KetQuaHocTap (MaLop, MaHV, DiemGiuaKy, DiemCuoiKy, DiemTrungBinh, XepLoai, DuDieuKienCapChungNhan, NgayCapChungNhan) VALUES
+                (1, 1, 7.5, 8.0, 7.8, 'Gioi', 1, '2026-08-25'),
+                (2, 2, 6.5, 7.0, 6.8, 'Kha', 0, ''),
+                (1, 3, 5.0, 4.5, 4.7, 'Yeu', 0, '');
             ";
 
             using (var cmd = new SqliteCommand(sqlMau, conn))
