@@ -12,6 +12,10 @@ namespace TTTA;
             InitializeComponent();
             KhoiTaoBoLoc();
             TaiDanhSachCongNo();
+            
+            //gan event cho btn loc va bo loc
+            btnLoc.Click += btnLoc_Click;
+            btnBoLoc.Click += btnBoLoc_Click;
         }
         
         //lay danh sach lop hoc, tinh trang vao combobox
@@ -68,7 +72,24 @@ namespace TTTA;
                     FROM DangKyHoc dk
                     JOIN HocVien hv ON dk.MaHV = hv.MaHV
                     JOIN LopHoc lh ON dk.MaLop = lh.MaLop
-                    WHERE dk.ConNo > 0";
+                    WHERE 1=1";
+                
+                //loc theo tinh trang no
+                if (cboTinhTrang.SelectedIndex == 0)
+                    sql += " AND dk.ConNo > 0";
+                else if (cboTinhTrang.SelectedIndex == 2)
+                    sql += " AND dk.ConNo = 0";
+
+                //loc theo lop hoc
+                if (cboLopHoc.SelectedIndex > 0)
+                    sql += $" AND lh.TenLop = '{cboLopHoc.Text}'";
+
+                //tim theo ten hoc hoac adt
+                if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                {
+                    string tuKhoa = txtTimKiem.Text.Trim();
+                    sql += $" AND (hv.HoTenHV LIKE '%{tuKhoa}%' OR hv.SoDienThoai LIKE '%{tuKhoa}%')";
+                }
 
                 using (var cmd = new SqliteCommand(sql, conn))
                 using (var reader = cmd.ExecuteReader())
@@ -102,5 +123,20 @@ namespace TTTA;
             lblTongDuThu.Text = $"Tổng học phí dự thu: {tongDuThu:N0} đ";
             lblTongDaThu.Text = $"Tổng tiền đã thu: {tongDaThu:N0} đ";
             lblTongConNo.Text = $"Tổng công nợ còn lại: {tongConNo:N0} đ";
+        }
+        
+        //nhan btn loc danh sach
+        private void btnLoc_Click(object sender, EventArgs e)
+        {
+            TaiDanhSachCongNo();
+        }
+
+        //nhan btn bo loc thi dua ve mac dinh ban dau
+        private void btnBoLoc_Click(object sender, EventArgs e)
+        {
+            cboLopHoc.SelectedIndex = 0;
+            cboTinhTrang.SelectedIndex = 0;
+            txtTimKiem.Clear();
+            TaiDanhSachCongNo();
         }
     }
