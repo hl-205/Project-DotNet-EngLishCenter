@@ -40,3 +40,4 @@ D:\LT NET\WinFormsApp\TTTA\obj\Debug\net8.0-windows\refint\TTTA.dll
 D:\LT NET\WinFormsApp\TTTA\obj\Debug\net8.0-windows\TTTA.pdb
 D:\LT NET\WinFormsApp\TTTA\obj\Debug\net8.0-windows\TTTA.genruntimeconfig.cache
 D:\LT NET\WinFormsApp\TTTA\obj\Debug\net8.0-windows\ref\TTTA.dll
+D:\LT NET\WinFormsApp\TTTA\obj\Debug\net8.0-windows\TTTA.sourcelink.json

@@ -25,7 +25,10 @@ namespace TTTA
                     CREATE TABLE IF NOT EXISTS KhoaHoc (
                         MaKhoaHoc INTEGER PRIMARY KEY AUTOINCREMENT,
                         TenKhoaHoc TEXT NOT NULL,
-                        HocPhi REAL NOT NULL
+                        MucTieuDauRa TEXT,
+                        SoBuoiHoc INTEGER NOT NULL,
+                        HocPhiGoc REAL NOT NULL,
+                        MoTa TEXT
                     );
 
                     CREATE TABLE IF NOT EXISTS TaiKhoan (
