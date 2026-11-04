@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Data;
+using System.IO;
+using System.Text;
 using System.Windows.Forms;
 using Microsoft.Data.Sqlite;
 
@@ -16,6 +18,12 @@ namespace TTTA;
             //gan event cho btn loc va bo loc
             btnLoc.Click += btnLoc_Click;
             btnBoLoc.Click += btnBoLoc_Click;
+            
+            //gan event cac btn chuc nang
+            btnLapPhieuThu.Click += btnLapPhieuThu_Click;
+            btnInThongBao.Click += btnInThongBao_Click;
+            btnXuatExcel.Click += btnXuatExcel_Click;
+            btnDong.Click += btnDong_Click;
         }
         
         //lay danh sach lop hoc, tinh trang vao combobox
@@ -40,8 +48,8 @@ namespace TTTA;
             cboLopHoc.SelectedIndex = 0;
 
             cboTinhTrang.Items.Clear();
-            cboTinhTrang.Items.Add("Còn nợ học phí");
             cboTinhTrang.Items.Add("Tất cả hồ sơ");
+            cboTinhTrang.Items.Add("Còn nợ học phí");
             cboTinhTrang.Items.Add("Đã đóng đủ");
             cboTinhTrang.SelectedIndex = 0;
         }
@@ -75,7 +83,7 @@ namespace TTTA;
                     WHERE 1=1";
                 
                 //loc theo tinh trang no
-                if (cboTinhTrang.SelectedIndex == 0)
+                if (cboTinhTrang.SelectedIndex == 1)
                     sql += " AND dk.ConNo > 0";
                 else if (cboTinhTrang.SelectedIndex == 2)
                     sql += " AND dk.ConNo = 0";
@@ -138,5 +146,85 @@ namespace TTTA;
             cboTinhTrang.SelectedIndex = 0;
             txtTimKiem.Clear();
             TaiDanhSachCongNo();
+        }
+        
+        //btn lap phieu thu
+        private void btnLapPhieuThu_Click(object sender, EventArgs e)
+        {
+            if (dgvDanhSachCongNo.CurrentRow == null) return;
+
+            string tenHV = dgvDanhSachCongNo.CurrentRow.Cells["Tên học viên"].Value.ToString();
+            string conNo = dgvDanhSachCongNo.CurrentRow.Cells["Còn nợ"].Value.ToString();
+
+            if (conNo == "0")
+            {
+                MessageBox.Show($"Học viên {tenHV} đã đóng đủ học phí, không cần lập thêm phiếu thu!", "Thông báo");
+                return;
+            }
+            
+            MessageBox.Show($"Chuyển học viên {tenHV} (Còn nợ: {conNo} đ) sang màn hình Lập phiếu thu học phí", "Lập phiếu thu");
+        }
+
+        //btn in thong bao nhac no
+        private void btnInThongBao_Click(object sender, EventArgs e)
+        {
+            if (dgvDanhSachCongNo.CurrentRow == null) return;
+
+            string maDK = dgvDanhSachCongNo.CurrentRow.Cells["Mã ĐK"].Value.ToString();
+            string tenHV = dgvDanhSachCongNo.CurrentRow.Cells["Tên học viên"].Value.ToString();
+            string lop = dgvDanhSachCongNo.CurrentRow.Cells["Tên lớp học"].Value.ToString();
+            string conNo = dgvDanhSachCongNo.CurrentRow.Cells["Còn nợ"].Value.ToString();
+
+            if (conNo == "0")
+            {
+                MessageBox.Show("Học viên này đã hoàn tất học phí, không có công nợ để in thông báo!", "Thông báo");
+                return;
+            }
+
+            string noiDung = $"--- PHIẾU BÁO CÔNG NỢ HỌC PHÍ ---\n\n" +
+                             $"Mã hồ sơ: {maDK}\n" +
+                             $"Họ tên học viên: {tenHV}\n" +
+                             $"Lớp theo học: {lop}\n" +
+                             $"Số tiền còn nợ: {conNo} VNĐ\n\n" +
+                             $"Đề nghị học viên hoàn tất học phí đúng hạn quy định.";
+
+            MessageBox.Show(noiDung, "Xem trước bản in thông báo nợ");
+        }
+
+        //xuat danh sach tren bang ra file csv mo bang excel
+        private void btnXuatExcel_Click(object sender, EventArgs e)
+        {
+            if (dgvDanhSachCongNo.Rows.Count == 0)
+            {
+                MessageBox.Show("Không có dữ liệu để xuất!", "Thông báo");
+                return;
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog())
+            {
+                sfd.Filter = "Excel CSV (*.csv)|*.csv";
+                sfd.FileName = "DanhSachCongNo.csv";
+
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    StringBuilder sb = new StringBuilder();
+                    sb.AppendLine("Mã ĐK,Tên học viên,Số điện thoại,Tên lớp học,Tổng phải đóng,Đã đóng,Còn nợ,Trạng thái");
+
+                    foreach (DataGridViewRow row in dgvDanhSachCongNo.Rows)
+                    {
+                        string dong = $"\"{row.Cells[0].Value}\",\"{row.Cells[1].Value}\",\"{row.Cells[2].Value}\",\"{row.Cells[3].Value}\",\"{row.Cells[4].Value}\",\"{row.Cells[5].Value}\",\"{row.Cells[6].Value}\",\"{row.Cells[7].Value}\"";
+                        sb.AppendLine(dong);
+                    }
+
+                    File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
+                    MessageBox.Show("Xuất file thành công!", "Thông báo");
+                }
+            }
+        }
+
+        //dong cua so hien tai
+        private void btnDong_Click(object sender, EventArgs e)
+        {
+            this.Close();
         }
     }
