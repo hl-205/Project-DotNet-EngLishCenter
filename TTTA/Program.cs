@@ -7,7 +7,7 @@ namespace TTTA
         {
             ApplicationConfiguration.Initialize();
             DatabaseHelper.InitDatabase();
-            Application.Run(new TheoDoiCongNo());
+            Application.Run(new Form1());
         }
     }
 }

@@ -165,14 +165,17 @@ namespace TTTA;
             MessageBox.Show($"Chuyển học viên {tenHV} (Còn nợ: {conNo} đ) sang màn hình Lập phiếu thu học phí", "Lập phiếu thu");
         }
 
-        //btn in thong bao nhac no
+        //btn in thong bao nhac no, xuat ra file .csv
         private void btnInThongBao_Click(object sender, EventArgs e)
         {
             if (dgvDanhSachCongNo.CurrentRow == null) return;
 
             string maDK = dgvDanhSachCongNo.CurrentRow.Cells["Mã ĐK"].Value.ToString();
             string tenHV = dgvDanhSachCongNo.CurrentRow.Cells["Tên học viên"].Value.ToString();
+            string sdt = dgvDanhSachCongNo.CurrentRow.Cells["Số điện thoại"].Value.ToString();
             string lop = dgvDanhSachCongNo.CurrentRow.Cells["Tên lớp học"].Value.ToString();
+            string phaiDong = dgvDanhSachCongNo.CurrentRow.Cells["Tổng phải đóng"].Value.ToString();
+            string daDong = dgvDanhSachCongNo.CurrentRow.Cells["Đã đóng"].Value.ToString();
             string conNo = dgvDanhSachCongNo.CurrentRow.Cells["Còn nợ"].Value.ToString();
 
             if (conNo == "0")
@@ -181,14 +184,33 @@ namespace TTTA;
                 return;
             }
 
-            string noiDung = $"--- PHIẾU BÁO CÔNG NỢ HỌC PHÍ ---\n\n" +
-                             $"Mã hồ sơ: {maDK}\n" +
-                             $"Họ tên học viên: {tenHV}\n" +
-                             $"Lớp theo học: {lop}\n" +
-                             $"Số tiền còn nợ: {conNo} VNĐ\n\n" +
-                             $"Đề nghị học viên hoàn tất học phí đúng hạn quy định.";
+            // string noiDung = $"--- PHIẾU BÁO CÔNG NỢ HỌC PHÍ ---\n\n" +
+            //                  $"Mã hồ sơ: {maDK}\n" +
+            //                  $"Họ tên học viên: {tenHV}\n" +
+            //                  $"Lớp theo học: {lop}\n" +
+            //                  $"Số tiền còn nợ: {conNo} VNĐ\n\n" +
+            //                  $"Đề nghị học viên hoàn tất học phí đúng hạn quy định.";
+            //
+            // MessageBox.Show(noiDung, "Xem trước bản in thông báo nợ");
+            
+            using (SaveFileDialog sfd = new SaveFileDialog())
+            {
+                sfd.Filter = "Excel CSV (*.csv)|*.csv";
+                sfd.FileName = $"ThongBaoNo_{maDK}.csv";
 
-            MessageBox.Show(noiDung, "Xem trước bản in thông báo nợ");
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    StringBuilder sb = new StringBuilder();
+                    sb.AppendLine("PHIẾU THÔNG BÁO CÔNG NỢ HỌC PHÍ");
+                    sb.AppendLine($"Ngày in thông báo,\"{DateTime.Now:dd/MM/yyyy HH:mm}\"");
+                    sb.AppendLine();
+                    sb.AppendLine("Mã ĐK,Họ tên học viên,Số điện thoại,Lớp theo học,Tổng phải đóng,Đã đóng,Số tiền còn nợ");
+                    sb.AppendLine($"\"{maDK}\",\"{tenHV}\",\"{sdt}\",\"{lop}\",\"{phaiDong}\",\"{daDong}\",\"{conNo}\"");
+
+                    File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
+                    MessageBox.Show($"Đã xuất phiếu thông báo nợ của học viên {tenHV} ra file Excel (.csv) thành công!", "Thông báo");
+                }
+            }
         }
 
         //xuat danh sach tren bang ra file csv mo bang excel
