@@ -123,7 +123,7 @@ partial class TheoDoiCongNo
         this.btnXuatExcel.Text = "Xuất Excel";
         this.btnXuatExcel.Location = new System.Drawing.Point(425, 585);
         this.btnXuatExcel.Size = new System.Drawing.Size(140, 38);
-        this.grpBoLoc.Controls.Add(this.btnXuatExcel);
+        // this.grpBoLoc.Controls.Add(this.btnXuatExcel);
         this.btnXuatExcel.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
 
         //hien thi tong tien du thu, da thu va con no
@@ -183,6 +183,7 @@ partial class TheoDoiCongNo
         this.Controls.Add(this.btnLapPhieuThu);
         this.Controls.Add(this.btnInThongBao);
         this.Controls.Add(this.btnDong);
+        this.Controls.Add(this.btnXuatExcel);
     }
 
     #endregion
