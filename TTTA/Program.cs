@@ -7,7 +7,14 @@ namespace TTTA
         {
             ApplicationConfiguration.Initialize();
             DatabaseHelper.InitDatabase();
-            Application.Run(new Form1());
+
+            using (var formDangNhap = new FormDangNhap())
+            {
+                if (formDangNhap.ShowDialog() == DialogResult.OK)
+                {
+                    Application.Run(new TheoDoiCongNo());
+                }
+            }
         }
     }
 }
