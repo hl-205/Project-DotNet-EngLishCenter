@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "D:\\LT NET\\WinFormsApp\\TTTA\\TTTA.csproj": {}
+    "D:\\DoAnDotNet\\Project-DotNet-EngLishCenter\\TTTA\\TTTA.csproj": {}
   },
   "projects": {
-    "D:\\LT NET\\WinFormsApp\\TTTA\\TTTA.csproj": {
+    "D:\\DoAnDotNet\\Project-DotNet-EngLishCenter\\TTTA\\TTTA.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\LT NET\\WinFormsApp\\TTTA\\TTTA.csproj",
+        "projectUniqueName": "D:\\DoAnDotNet\\Project-DotNet-EngLishCenter\\TTTA\\TTTA.csproj",
         "projectName": "TTTA",
-        "projectPath": "D:\\LT NET\\WinFormsApp\\TTTA\\TTTA.csproj",
-        "packagesPath": "C:\\Users\\PC\\.nuget\\packages\\",
-        "outputPath": "D:\\LT NET\\WinFormsApp\\TTTA\\obj\\",
+        "projectPath": "D:\\DoAnDotNet\\Project-DotNet-EngLishCenter\\TTTA\\TTTA.csproj",
+        "packagesPath": "C:\\Users\\HP\\.nuget\\packages\\",
+        "outputPath": "D:\\DoAnDotNet\\Project-DotNet-EngLishCenter\\TTTA\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\PC\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\HP\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0-windows"
@@ -38,7 +38,8 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        }
+        },
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net8.0-windows": {
@@ -61,6 +62,24 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.31, 8.0.31]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Host.win-x64",
+              "version": "[8.0.31, 8.0.31]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.31, 8.0.31]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.31, 8.0.31]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
@@ -69,7 +88,7 @@
               "privateAssets": "none"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.427/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Users\\HP\\.dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
