@@ -2,6 +2,8 @@
 using System.Data;
 using System.Windows.Forms;
 using Microsoft.Data.Sqlite;
+using System.IO;
+using System.Text;
 
 namespace TTTA;
 
@@ -19,6 +21,10 @@ public partial class DiemDanhBuoiHoc : Form
         btnTatCaCoMat.Click += btnTatCaCoMat_Click;
         dgvDiemDanh.CurrentCellDirtyStateChanged += dgvDiemDanh_CurrentCellDirtyStateChanged;
         dgvDiemDanh.CellValueChanged += dgvDiemDanh_CellValueChanged;
+        
+        btnLuuDiemDanh.Click += btnLuuDiemDanh_Click;
+        btnXuatExcel.Click += btnXuatExcel_Click;
+        btnDong.Click += btnDong_Click;
     }
     
     //tao cot cho bang diem danh, cho phep chon trang thai va nhap ghi chu
@@ -207,5 +213,124 @@ public partial class DiemDanhBuoiHoc : Form
         {
             CapNhatThongKe();
         }
+    }
+    
+    //luu trang thai diem danh cua hoc vien xuong database
+    private void btnLuuDiemDanh_Click(object sender, EventArgs e)
+    {
+        if (cboLopHoc.SelectedValue == null || dgvDiemDanh.Rows.Count == 0)
+        {
+            MessageBox.Show("Không có danh sách học viên để lưu điểm danh!", "Thông báo");
+            return;
+        }
+
+        int maLop = Convert.ToInt32(cboLopHoc.SelectedValue);
+        int buoiSo = (int)numBuoiSo.Value;
+        string ngayDD = dtpNgayDiemDanh.Value.ToString("yyyy-MM-dd");
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            foreach (DataGridViewRow row in dgvDiemDanh.Rows)
+            {
+                string maHVText = row.Cells["MaHV"].Value?.ToString() ?? "";
+                int maHV = Convert.ToInt32(maHVText.Replace("HV-", ""));
+                string trangThai = row.Cells["TrangThai"].Value?.ToString() ?? "Co mat";
+                string ghiChu = row.Cells["GhiChu"].Value?.ToString() ?? "";
+
+                //kiem tra xem hoc vien nay da co diem danh o buoi nay chua
+                string sqlCheck = @"
+                    SELECT COUNT(*) FROM DiemDanh 
+                    WHERE MaLop = @maLop AND MaHV = @maHV AND BuoiSo = @buoiSo";
+
+                long tonTai = 0;
+                using (var cmdCheck = new SqliteCommand(sqlCheck, conn))
+                {
+                    cmdCheck.Parameters.AddWithValue("@maLop", maLop);
+                    cmdCheck.Parameters.AddWithValue("@maHV", maHV);
+                    cmdCheck.Parameters.AddWithValue("@buoiSo", buoiSo);
+                    tonTai = (long)cmdCheck.ExecuteScalar();
+                }
+
+                if (tonTai > 0)
+                {
+                    string sqlUpdate = @"
+                        UPDATE DiemDanh
+                        SET NgayDiemDanh = @ngay, TrangThai = @tt, GhiChu = @gc
+                        WHERE MaLop = @maLop AND MaHV = @maHV AND BuoiSo = @buoiSo";
+
+                    using (var cmdUpdate = new SqliteCommand(sqlUpdate, conn))
+                    {
+                        cmdUpdate.Parameters.AddWithValue("@ngay", ngayDD);
+                        cmdUpdate.Parameters.AddWithValue("@tt", trangThai);
+                        cmdUpdate.Parameters.AddWithValue("@gc", ghiChu);
+                        cmdUpdate.Parameters.AddWithValue("@maLop", maLop);
+                        cmdUpdate.Parameters.AddWithValue("@maHV", maHV);
+                        cmdUpdate.Parameters.AddWithValue("@buoiSo", buoiSo);
+                        cmdUpdate.ExecuteNonQuery();
+                    }
+                }
+                else
+                {
+                    string sqlInsert = @"
+                        INSERT INTO DiemDanh (MaLop, MaHV, NgayDiemDanh, BuoiSo, TrangThai, DaNhacNho, GhiChu)
+                        VALUES (@maLop, @maHV, @ngay, @buoiSo, @tt, 0, @gc)";
+
+                    using (var cmdInsert = new SqliteCommand(sqlInsert, conn))
+                    {
+                        cmdInsert.Parameters.AddWithValue("@maLop", maLop);
+                        cmdInsert.Parameters.AddWithValue("@maHV", maHV);
+                        cmdInsert.Parameters.AddWithValue("@ngay", ngayDD);
+                        cmdInsert.Parameters.AddWithValue("@buoiSo", buoiSo);
+                        cmdInsert.Parameters.AddWithValue("@tt", trangThai);
+                        cmdInsert.Parameters.AddWithValue("@gc", ghiChu);
+                        cmdInsert.ExecuteNonQuery();
+                    }
+                }
+            }
+        }
+
+        MessageBox.Show($"Đã lưu điểm danh Buổi số {buoiSo} của lớp {cboLopHoc.Text} thành công!", "Thông báo");
+    }
+
+    //xuat bang diem danh cua buoi hoc hien tai ra file csv
+    private void btnXuatExcel_Click(object sender, EventArgs e)
+    {
+        if (dgvDiemDanh.Rows.Count == 0)
+        {
+            MessageBox.Show("Không có dữ liệu để xuất!", "Thông báo");
+            return;
+        }
+
+        using (SaveFileDialog sfd = new SaveFileDialog())
+        {
+            sfd.Filter = "Excel CSV (*.csv)|*.csv";
+            sfd.FileName = $"DiemDanh_{cboLopHoc.Text}_Buoi{numBuoiSo.Value}.csv";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine($"DANH SÁCH ĐIỂM DANH LỚP {cboLopHoc.Text} - BUỔI SỐ {numBuoiSo.Value}");
+                sb.AppendLine($"Ngày điểm danh,\"{dtpNgayDiemDanh.Value:dd/MM/yyyy}\"");
+                sb.AppendLine();
+                sb.AppendLine("Mã HV,Họ tên học viên,Số điện thoại,Trạng thái điểm danh,Ghi chú buổi học");
+
+                foreach (DataGridViewRow row in dgvDiemDanh.Rows)
+                {
+                    string dong = $"\"{row.Cells[0].Value}\",\"{row.Cells[1].Value}\",\"{row.Cells[2].Value}\",\"{row.Cells[3].Value}\",\"{row.Cells[4].Value}\"";
+                    sb.AppendLine(dong);
+                }
+
+                File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
+                MessageBox.Show("Xuất file điểm danh thành công!", "Thông báo");
+            }
+        }
+    }
+
+    //btn close
+    private void btnDong_Click(object sender, EventArgs e)
+    {
+        this.Close();
     }
 }

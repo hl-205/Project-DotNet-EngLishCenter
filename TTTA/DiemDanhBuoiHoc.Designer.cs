@@ -98,7 +98,7 @@ partial class DiemDanhBuoiHoc
         this.numBuoiSo.Value = 1;
 
         //nut tai ds lop va lam moi
-        this.btnTaiDanhSach.Text = "Tải danh sách";
+        this.btnTaiDanhSach.Text = "Tải DS";
         this.btnTaiDanhSach.Location = new System.Drawing.Point(915, 30);
         this.btnTaiDanhSach.Size = new System.Drawing.Size(120, 34);
 
