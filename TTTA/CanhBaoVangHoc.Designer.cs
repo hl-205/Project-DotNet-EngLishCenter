@@ -18,6 +18,15 @@ partial class CanhBaoVangHoc
     private System.Windows.Forms.ComboBox cboTrangThaiNhac;
     private System.Windows.Forms.Button btnLoc;
     private System.Windows.Forms.Button btnBoLoc;
+    
+    private System.Windows.Forms.Label lblTongCanhBao;
+    private System.Windows.Forms.Label lblChuaNhac;
+    private System.Windows.Forms.Label lblDaNhac;
+    private System.Windows.Forms.DataGridView dgvCanhBaoVang;
+    private System.Windows.Forms.Button btnDanhDauDaNhac;
+    private System.Windows.Forms.Button btnXuatPhieuCanhBao;
+    private System.Windows.Forms.Button btnXuatExcel;
+    private System.Windows.Forms.Button btnDong;
 
     /// <summary>
     /// Clean up any resources being used.
@@ -111,6 +120,71 @@ partial class CanhBaoVangHoc
         this.Controls.Add(this.grpBoLoc);
         this.Text = "Cảnh báo và nhắc nhở học viên vắng học";
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+        
+        //cac nhan thong ke so luong hoc vien vang hoc can nhac nho
+        this.lblTongCanhBao = new System.Windows.Forms.Label();
+        this.lblTongCanhBao.Text = "Tổng số học viên trong diện cảnh báo: 0";
+        this.lblTongCanhBao.Location = new System.Drawing.Point(20, 115);
+        this.lblTongCanhBao.AutoSize = true;
+        this.lblTongCanhBao.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+
+        this.lblChuaNhac = new System.Windows.Forms.Label();
+        this.lblChuaNhac.Text = "Chưa nhắc nhở: 0";
+        this.lblChuaNhac.Location = new System.Drawing.Point(450, 115);
+        this.lblChuaNhac.AutoSize = true;
+        this.lblChuaNhac.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+
+        this.lblDaNhac = new System.Windows.Forms.Label();
+        this.lblDaNhac.Text = "Đã nhắc nhở: 0";
+        this.lblDaNhac.Location = new System.Drawing.Point(780, 115);
+        this.lblDaNhac.AutoSize = true;
+        this.lblDaNhac.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+
+        //bang ds hoc vien vang hoc
+        this.dgvCanhBaoVang = new System.Windows.Forms.DataGridView();
+        this.dgvCanhBaoVang.Location = new System.Drawing.Point(15, 150);
+        this.dgvCanhBaoVang.Size = new System.Drawing.Size(1150, 420);
+        this.dgvCanhBaoVang.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        this.dgvCanhBaoVang.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+        this.dgvCanhBaoVang.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+        this.dgvCanhBaoVang.ReadOnly = true;
+        this.dgvCanhBaoVang.AllowUserToAddRows = false;
+        this.dgvCanhBaoVang.RowHeadersVisible = false;
+        this.dgvCanhBaoVang.ColumnHeadersHeight = 35;
+
+        //btn chuc nang phia duoi
+        this.btnDanhDauDaNhac = new System.Windows.Forms.Button();
+        this.btnDanhDauDaNhac.Text = "Đánh dấu đã nhắc nhở";
+        this.btnDanhDauDaNhac.Location = new System.Drawing.Point(15, 585);
+        this.btnDanhDauDaNhac.Size = new System.Drawing.Size(210, 38);
+        this.btnDanhDauDaNhac.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+
+        this.btnXuatPhieuCanhBao = new System.Windows.Forms.Button();
+        this.btnXuatPhieuCanhBao.Text = "Xuất phiếu cảnh báo";
+        this.btnXuatPhieuCanhBao.Location = new System.Drawing.Point(240, 585);
+        this.btnXuatPhieuCanhBao.Size = new System.Drawing.Size(190, 38);
+        this.btnXuatPhieuCanhBao.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+
+        this.btnXuatExcel = new System.Windows.Forms.Button();
+        this.btnXuatExcel.Text = "Xuất Excel";
+        this.btnXuatExcel.Location = new System.Drawing.Point(445, 585);
+        this.btnXuatExcel.Size = new System.Drawing.Size(140, 38);
+        this.btnXuatExcel.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+
+        this.btnDong = new System.Windows.Forms.Button();
+        this.btnDong.Text = "Đóng cửa sổ";
+        this.btnDong.Location = new System.Drawing.Point(1025, 585);
+        this.btnDong.Size = new System.Drawing.Size(140, 38);
+        this.btnDong.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+
+        this.Controls.Add(this.lblTongCanhBao);
+        this.Controls.Add(this.lblChuaNhac);
+        this.Controls.Add(this.lblDaNhac);
+        this.Controls.Add(this.dgvCanhBaoVang);
+        this.Controls.Add(this.btnDanhDauDaNhac);
+        this.Controls.Add(this.btnXuatPhieuCanhBao);
+        this.Controls.Add(this.btnXuatExcel);
+        this.Controls.Add(this.btnDong);
     }
 
     #endregion
