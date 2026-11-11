@@ -19,6 +19,9 @@
       <Compile Update="FormDangNhap.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="DiemDanhBuoiHoc.cs">
+        <SubType>Form</SubType>
+      </Compile>
     </ItemGroup>
 
 </Project>
