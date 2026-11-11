@@ -13,6 +13,12 @@ public partial class DiemDanhBuoiHoc : Form
         CauHinhBangDiemDanh();
         KhoiTaoDanhSachLop();
         TaiDanhSachDiemDanh();
+        
+        btnTaiDanhSach.Click += btnTaiDanhSach_Click;
+        btnLamMoi.Click += btnLamMoi_Click;
+        btnTatCaCoMat.Click += btnTatCaCoMat_Click;
+        dgvDiemDanh.CurrentCellDirtyStateChanged += dgvDiemDanh_CurrentCellDirtyStateChanged;
+        dgvDiemDanh.CellValueChanged += dgvDiemDanh_CellValueChanged;
     }
     
     //tao cot cho bang diem danh, cho phep chon trang thai va nhap ghi chu
@@ -103,6 +109,7 @@ public partial class DiemDanhBuoiHoc : Form
 
                 using (var reader = cmd.ExecuteReader())
                 {
+                    bool daCoNgay = false;
                     while (reader.Read())
                     {
                         string maHV = "HV-" + reader["MaHV"].ToString();
@@ -121,12 +128,14 @@ public partial class DiemDanhBuoiHoc : Form
                         {
                             if (DateTime.TryParse(reader["NgayDiemDanh"].ToString(), out DateTime ngayDD))
                             {
+                                daCoNgay = true;
                                 dtpNgayDiemDanh.Value = ngayDD;
                             }
                         }
 
                         dgvDiemDanh.Rows.Add(maHV, hoTen, sdt, trangThai, ghiChu);
                     }
+                    if (!daCoNgay) dtpNgayDiemDanh.Value = DateTime.Now;
                 }
             }
         }
@@ -153,5 +162,50 @@ public partial class DiemDanhBuoiHoc : Form
         lblSiSo.Text = $"Tổng sĩ số lớp: {tongSiSo} học viên";
         lblCoMat.Text = $"Có mặt: {coMat}";
         lblVangMat.Text = $"Vắng học: {vangMat}";
+    }
+    
+    //thao tac btn tai danh sach theo lop va buoi hoc da chon
+    private void btnTaiDanhSach_Click(object sender, EventArgs e)
+    {
+        TaiDanhSachDiemDanh();
+    }
+
+    //thao tac btn lam moi de quay ve lop dau tien va buoi so 1
+    private void btnLamMoi_Click(object sender, EventArgs e)
+    {
+        if (cboLopHoc.Items.Count > 0)
+            cboLopHoc.SelectedIndex = 0;
+
+        numBuoiSo.Value = 1;
+        dtpNgayDiemDanh.Value = DateTime.Now;
+        TaiDanhSachDiemDanh();
+    }
+    
+    //danh dau tat ca hoc vien trong bang thanh Co mat
+    private void btnTatCaCoMat_Click(object sender, EventArgs e)
+    {
+        foreach (DataGridViewRow row in dgvDiemDanh.Rows)
+        {
+            row.Cells["TrangThai"].Value = "Co mat";
+        }
+        CapNhatThongKe();
+    }
+
+    //ghi nhan ngay khi doi gia tri combobox 
+    private void dgvDiemDanh_CurrentCellDirtyStateChanged(object sender, EventArgs e)
+    {
+        if (dgvDiemDanh.IsCurrentCellDirty)
+        {
+            dgvDiemDanh.CommitEdit(DataGridViewDataErrorContexts.Commit);
+        }
+    }
+
+    //auto dem lai so luong co mat / vang hoc khi sua tren bang
+    private void dgvDiemDanh_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex >= 0 && dgvDiemDanh.Columns[e.ColumnIndex].Name == "TrangThai")
+        {
+            CapNhatThongKe();
+        }
     }
 }

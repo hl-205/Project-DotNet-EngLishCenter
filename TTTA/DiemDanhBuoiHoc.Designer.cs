@@ -75,36 +75,36 @@ partial class DiemDanhBuoiHoc
         this.lblLop.Text = "Chọn lớp học (*):";
         this.lblLop.Location = new System.Drawing.Point(15, 36);
         this.lblLop.AutoSize = true;
-        this.cboLopHoc.Location = new System.Drawing.Point(155, 32);
-        this.cboLopHoc.Size = new System.Drawing.Size(230, 28);
+        this.cboLopHoc.Location = new System.Drawing.Point(170, 32);
+        this.cboLopHoc.Size = new System.Drawing.Size(210, 28);
         this.cboLopHoc.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 
         //chon ngay diem danh
         this.lblNgay.Text = "Ngày điểm danh:";
-        this.lblNgay.Location = new System.Drawing.Point(405, 36);
+        this.lblNgay.Location = new System.Drawing.Point(400, 36);
         this.lblNgay.AutoSize = true;
-        this.dtpNgayDiemDanh.Location = new System.Drawing.Point(540, 32);
+        this.dtpNgayDiemDanh.Location = new System.Drawing.Point(560, 32);
         this.dtpNgayDiemDanh.Size = new System.Drawing.Size(145, 28);
         this.dtpNgayDiemDanh.Format = System.Windows.Forms.DateTimePickerFormat.Short;
 
         //chon buoi hoc
         this.lblBuoi.Text = "Buổi số (*):";
-        this.lblBuoi.Location = new System.Drawing.Point(705, 36);
+        this.lblBuoi.Location = new System.Drawing.Point(725, 36);
         this.lblBuoi.AutoSize = true;
-        this.numBuoiSo.Location = new System.Drawing.Point(805, 32);
-        this.numBuoiSo.Size = new System.Drawing.Size(70, 28);
+        this.numBuoiSo.Location = new System.Drawing.Point(835, 32);
+        this.numBuoiSo.Size = new System.Drawing.Size(65, 28);
         this.numBuoiSo.Minimum = 1;
         this.numBuoiSo.Maximum = 100;
         this.numBuoiSo.Value = 1;
 
         //nut tai ds lop va lam moi
         this.btnTaiDanhSach.Text = "Tải danh sách";
-        this.btnTaiDanhSach.Location = new System.Drawing.Point(895, 30);
-        this.btnTaiDanhSach.Size = new System.Drawing.Size(130, 34);
+        this.btnTaiDanhSach.Location = new System.Drawing.Point(915, 30);
+        this.btnTaiDanhSach.Size = new System.Drawing.Size(120, 34);
 
         this.btnLamMoi.Text = "Làm mới";
-        this.btnLamMoi.Location = new System.Drawing.Point(1035, 30);
-        this.btnLamMoi.Size = new System.Drawing.Size(95, 34);
+        this.btnLamMoi.Location = new System.Drawing.Point(1045, 30);
+        this.btnLamMoi.Size = new System.Drawing.Size(90, 34);
 
         this.grpThongTinBuoiHoc.Controls.Add(this.lblLop);
         this.grpThongTinBuoiHoc.Controls.Add(this.cboLopHoc);
