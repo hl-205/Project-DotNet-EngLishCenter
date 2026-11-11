@@ -12,6 +12,9 @@ public partial class CanhBaoVangHoc : Form
         InitializeComponent();
         KhoiTaoBoLoc();
         TaiDanhSachCanhBao();
+        
+        btnLoc.Click += btnLoc_Click;
+        btnBoLoc.Click += btnBoLoc_Click;
     }
     
     //them ds lop hoc va trang thai nhac nho
@@ -71,37 +74,64 @@ public partial class CanhBaoVangHoc : Form
                 FROM DiemDanh dd
                 JOIN HocVien hv ON dd.MaHV = hv.MaHV
                 JOIN LopHoc lh ON dd.MaLop = lh.MaLop
-                WHERE dd.TrangThai <> 'Co mat'
-                GROUP BY hv.MaHV, hv.HoTenHV, hv.SoDienThoai, lh.TenLop";
+                WHERE dd.TrangThai <> 'Co mat'";
+
+            //loc theo lop hoc
+            if (cboLopHoc.SelectedIndex > 0)
+            {
+                sql += " AND lh.TenLop = @tenLop";
+            }
+
+            sql += @"
+                GROUP BY hv.MaHV, hv.HoTenHV, hv.SoDienThoai, lh.TenLop
+                HAVING COUNT(dd.MaDiemDanh) >= @soBuoiVang";
+
+            //loc theo trang thai da nhac nho hay chua
+            if (cboTrangThaiNhac.SelectedIndex == 1)
+            {
+                sql += " AND MIN(dd.DaNhacNho) = 0";
+            }
+            else if (cboTrangThaiNhac.SelectedIndex == 2)
+            {
+                sql += " AND MIN(dd.DaNhacNho) = 1";
+            }
 
             using (var cmd = new SqliteCommand(sql, conn))
-            using (var reader = cmd.ExecuteReader())
             {
-                while (reader.Read())
+                if (cboLopHoc.SelectedIndex > 0)
                 {
-                    int coPhep = Convert.ToInt32(reader["VangCoPhep"]);
-                    int khongPhep = Convert.ToInt32(reader["VangKhongPhep"]);
-                    int tongVang = Convert.ToInt32(reader["TongBuoiVang"]);
-                    int trangThaiNhac = Convert.ToInt32(reader["TrangThaiNhac"]);
+                    cmd.Parameters.AddWithValue("@tenLop", cboLopHoc.Text);
+                }
+                cmd.Parameters.AddWithValue("@soBuoiVang", (int)numSoBuoiVang.Value);
 
-                    string textNhac = trangThaiNhac == 1 ? "Đã nhắc nhở" : "Chưa nhắc nhở";
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        int coPhep = Convert.ToInt32(reader["VangCoPhep"]);
+                        int khongPhep = Convert.ToInt32(reader["VangKhongPhep"]);
+                        int tongVang = Convert.ToInt32(reader["TongBuoiVang"]);
+                        int trangThaiNhac = Convert.ToInt32(reader["TrangThaiNhac"]);
 
-                    tongCanhBao++;
-                    if (trangThaiNhac == 1)
-                        daNhac++;
-                    else
-                        chuaNhac++;
+                        string textNhac = trangThaiNhac == 1 ? "Đã nhắc nhở" : "Chưa nhắc nhở";
 
-                    dt.Rows.Add(
-                        "HV-" + reader["MaHV"].ToString(),
-                        reader["HoTenHV"].ToString(),
-                        reader["SoDienThoai"].ToString(),
-                        reader["TenLop"].ToString(),
-                        coPhep,
-                        khongPhep,
-                        tongVang,
-                        textNhac
-                    );
+                        tongCanhBao++;
+                        if (trangThaiNhac == 1)
+                            daNhac++;
+                        else
+                            chuaNhac++;
+
+                        dt.Rows.Add(
+                            "HV-" + reader["MaHV"].ToString(),
+                            reader["HoTenHV"].ToString(),
+                            reader["SoDienThoai"].ToString(),
+                            reader["TenLop"].ToString(),
+                            coPhep,
+                            khongPhep,
+                            tongVang,
+                            textNhac
+                        );
+                    }
                 }
             }
         }
@@ -111,5 +141,20 @@ public partial class CanhBaoVangHoc : Form
         lblTongCanhBao.Text = $"Tổng số học viên trong diện cảnh báo: {tongCanhBao}";
         lblChuaNhac.Text = $"Chưa nhắc nhở: {chuaNhac}";
         lblDaNhac.Text = $"Đã nhắc nhở: {daNhac}";
+    }
+    
+    //thao tac btn loc ds theo dieu kien da chon
+    private void btnLoc_Click(object sender, EventArgs e)
+    {
+        TaiDanhSachCanhBao();
+    }
+
+    //thao tac btn bo loc de dua ve mac dinh ban dau
+    private void btnBoLoc_Click(object sender, EventArgs e)
+    {
+        cboLopHoc.SelectedIndex = 0;
+        numSoBuoiVang.Value = 1;
+        cboTrangThaiNhac.SelectedIndex = 0;
+        TaiDanhSachCanhBao();
     }
 }
