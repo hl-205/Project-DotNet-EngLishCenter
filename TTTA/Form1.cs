@@ -5,7 +5,7 @@ namespace TTTA
     public partial class Form1 : Form
     {
         private readonly string _tenDangNhap;
-        private readonly string _hoTen;
+        private string _hoTen;
         private readonly string _vaiTro;
 
         public Form1() : this("admin", "Quản trị viên", "Admin")
@@ -79,9 +79,7 @@ namespace TTTA
             btnThuHocPhiBienLai.Click += (_, _) => ThongBaoChuaLam("Thu học phí & Biên lai");
             btnDiemDanh.Click += (_, _) => ThongBaoChuaLam("Điểm danh buổi học");
             btnBaoCaoThongKe.Click += (_, _) => ThongBaoChuaLam("Báo cáo thống kê");
-            btnThongTinCaNhan.Click += (_, _) =>
-                MessageBox.Show($"Họ tên: {_hoTen}\nTài khoản: {_tenDangNhap}\nVai trò: {_vaiTro}",
-                    "Thông tin cá nhân", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            btnThongTinCaNhan.Click += (_, _) => MoThongTinCaNhan();
 
             mnuHocVien.Click += (_, _) => ThongBaoChuaLam("Học viên");
             mnuLopHoc.Click += (_, _) => ThongBaoChuaLam("Lớp học");
@@ -91,15 +89,22 @@ namespace TTTA
             mnuTroGiup.Click += (_, _) =>
                 MessageBox.Show("Hệ thống Quản lý Trung tâm Tiếng Anh\nPhiên bản 1.0.4",
                     "Trợ giúp", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            mnuHoSo.Click += (_, _) =>
-                MessageBox.Show($"Họ tên: {_hoTen}\nTài khoản: {_tenDangNhap}\nVai trò: {_vaiTro}",
-                    "Hồ sơ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            mnuHoSo.Click += (_, _) => MoThongTinCaNhan();
 
             lnkXemTKB.LinkClicked += (_, _) => ThongBaoChuaLam("Thời khóa biểu");
             btnCauHinhThongBao.Click += (_, _) => ThongBaoChuaLam("Cấu hình thông báo");
 
             KeyPreview = true;
             KeyDown += Form1_KeyDown;
+        }
+
+        private void MoThongTinCaNhan()
+        {
+            using var frm = new FrmThongTinCaNhan(_tenDangNhap);
+            if (frm.ShowDialog(this) == DialogResult.OK && frm.DaCapNhat)
+            {
+                _hoTen = frm.HoTenMoi;
+            }
         }
 
         private void Form1_KeyDown(object? sender, KeyEventArgs e)

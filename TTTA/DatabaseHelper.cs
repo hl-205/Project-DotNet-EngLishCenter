@@ -36,7 +36,8 @@ namespace TTTA
                         TenDangNhap TEXT NOT NULL UNIQUE,
                         MatKhau TEXT NOT NULL,
                         HoTen TEXT NOT NULL,
-                        VaiTro TEXT NOT NULL
+                        VaiTro TEXT NOT NULL,
+                        Email TEXT
                     );
 
                     CREATE TABLE IF NOT EXISTS PhongHoc (
@@ -138,11 +139,43 @@ namespace TTTA
                     cmd.ExecuteNonQuery();
                 }
 
+                DamBaoCotEmailTaiKhoan(conn);
+
                 //ham them du lieu mau ban dau
                 ThemDuLieuMau(conn);
             }
         }
         
+        private static void DamBaoCotEmailTaiKhoan(SqliteConnection conn)
+        {
+            bool coEmail = false;
+            using (var cmd = new SqliteCommand("PRAGMA table_info(TaiKhoan)", conn))
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    if (string.Equals(reader["name"].ToString(), "Email", StringComparison.OrdinalIgnoreCase))
+                    {
+                        coEmail = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!coEmail)
+            {
+                using var alter = new SqliteCommand("ALTER TABLE TaiKhoan ADD COLUMN Email TEXT", conn);
+                alter.ExecuteNonQuery();
+            }
+
+            using var update = new SqliteCommand(@"
+                UPDATE TaiKhoan SET Email = 'quantri.poly@gmail.com' WHERE TenDangNhap = 'admin' AND (Email IS NULL OR Email = '');
+                UPDATE TaiKhoan SET Email = 'letan.poly@gmail.com' WHERE TenDangNhap = 'letan' AND (Email IS NULL OR Email = '');
+                UPDATE TaiKhoan SET Email = 'giaovien.poly@gmail.com' WHERE TenDangNhap = 'giaovien' AND (Email IS NULL OR Email = '');
+            ", conn);
+            update.ExecuteNonQuery();
+        }
+
         private static void ThemDuLieuMau(SqliteConnection conn)
         {
             //neu co tai khoan roi thi khong them lai nua
@@ -153,10 +186,10 @@ namespace TTTA
             }
 
             string sqlMau = @"
-                INSERT INTO TaiKhoan (TenDangNhap, MatKhau, HoTen, VaiTro) VALUES
-                ('admin', '123', 'Nguyen Quan Tri', 'Admin'),
-                ('letan', '123', 'Le Thanh Nga', 'LeTan'),
-                ('giaovien', '123', 'Tran Minh Tuan', 'GiaoVien');
+                INSERT INTO TaiKhoan (TenDangNhap, MatKhau, HoTen, VaiTro, Email) VALUES
+                ('admin', '123', 'Nguyen Quan Tri', 'Admin', 'quantri.poly@gmail.com'),
+                ('letan', '123', 'Le Thanh Nga', 'LeTan', 'letan.poly@gmail.com'),
+                ('giaovien', '123', 'Tran Minh Tuan', 'GiaoVien', 'giaovien.poly@gmail.com');
 
                 INSERT INTO KhoaHoc (TenKhoaHoc, MucTieuDauRa, SoBuoiHoc, HocPhiGoc, MoTa) VALUES
                 ('TOEIC 550+', 'TOEIC 550', 24, 4500000, 'Luyen thi TOEIC co ban'),
