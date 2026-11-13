@@ -12,7 +12,10 @@ namespace TTTA
             {
                 if (formDangNhap.ShowDialog() == DialogResult.OK)
                 {
-                    Application.Run(new TheoDoiCongNo());
+                    Application.Run(new Form1(
+                        formDangNhap.TenDangNhap,
+                        formDangNhap.HoTen,
+                        formDangNhap.VaiTro));
                 }
             }
         }
