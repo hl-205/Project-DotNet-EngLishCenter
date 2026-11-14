@@ -20,6 +20,9 @@ public partial class QuanLyLopHoc : Form
         dgvLopHoc.CellClick += dgvLopHoc_CellClick;
         
         btnThem.Click += btnThem_Click;
+        
+        btnSua.Click += btnSua_Click;
+        btnXoa.Click += btnXoa_Click;
     }
     
     //lay du lieu khoa hoc, phong hoc, giao vien va ca hoc 
@@ -258,5 +261,123 @@ public partial class QuanLyLopHoc : Form
 
         TaiDanhSachLopHoc();
         MessageBox.Show("Mở lớp học mới thành công!", "Thông báo");
+    }
+    
+    //cap nhat thong tin lop hoc dang chon
+    private void btnSua_Click(object sender, EventArgs e)
+    {
+        if (maLopDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn lớp học cần sửa dưới bảng!", "Thông báo");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(txtTenLop.Text))
+        {
+            MessageBox.Show("Tên lớp học không được để trống!", "Thông báo");
+            return;
+        }
+
+        int maKhoa = Convert.ToInt32(cboKhoaHoc.SelectedValue);
+        int maPhong = Convert.ToInt32(cboPhongHoc.SelectedValue);
+        int maGV = Convert.ToInt32(cboGiaoVien.SelectedValue);
+        string thuHoc = cboThuHoc.Text;
+        string caHoc = cboCaHoc.Text;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            //kiem tra trung lich nhung ko tinh chinh lop dang sua
+            string sqlCheck = @"
+                SELECT COUNT(*) FROM LopHoc
+                WHERE MaLop <> @maLop AND ThuHoc = @thu AND CaHoc = @ca AND TrangThai <> 'Da ket thuc'
+                  AND (MaPhong = @phong OR MaGV = @gv)";
+
+            using (var cmdCheck = new SqliteCommand(sqlCheck, conn))
+            {
+                cmdCheck.Parameters.AddWithValue("@maLop", maLopDangChon);
+                cmdCheck.Parameters.AddWithValue("@thu", thuHoc);
+                cmdCheck.Parameters.AddWithValue("@ca", caHoc);
+                cmdCheck.Parameters.AddWithValue("@phong", maPhong);
+                cmdCheck.Parameters.AddWithValue("@gv", maGV);
+
+                long biTrung = (long)cmdCheck.ExecuteScalar();
+                if (biTrung > 0)
+                {
+                    MessageBox.Show("Phòng học hoặc Giảng viên đã bị trùng lịch với một lớp khác cùng ca!", "Cảnh báo");
+                    return;
+                }
+            }
+
+            string sqlUpdate = @"
+                UPDATE LopHoc
+                SET TenLop = @ten, MaKhoaHoc = @maKhoa, MaPhong = @maPhong, MaGV = @maGV,
+                    ThuHoc = @thu, CaHoc = @ca, NgayKhaiGiang = @ngayKG, SiSoToiDa = @siSo, TrangThai = @trangThai
+                WHERE MaLop = @maLop";
+
+            using (var cmd = new SqliteCommand(sqlUpdate, conn))
+            {
+                cmd.Parameters.AddWithValue("@ten", txtTenLop.Text.Trim());
+                cmd.Parameters.AddWithValue("@maKhoa", maKhoa);
+                cmd.Parameters.AddWithValue("@maPhong", maPhong);
+                cmd.Parameters.AddWithValue("@maGV", maGV);
+                cmd.Parameters.AddWithValue("@thu", thuHoc);
+                cmd.Parameters.AddWithValue("@ca", caHoc);
+                cmd.Parameters.AddWithValue("@ngayKG", dtpNgayKhaiGiang.Value.ToString("yyyy-MM-dd"));
+                cmd.Parameters.AddWithValue("@siSo", (int)numSiSoToiDa.Value);
+                cmd.Parameters.AddWithValue("@trangThai", cboTrangThai.Text);
+                cmd.Parameters.AddWithValue("@maLop", maLopDangChon);
+
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        TaiDanhSachLopHoc();
+        MessageBox.Show("Đã cập nhật thông tin lớp học thành công!", "Thông báo");
+    }
+
+    //xoa lop hoc (neu lop da co hoc vien dang ky thi khong dc xoa)
+    private void btnXoa_Click(object sender, EventArgs e)
+    {
+        if (maLopDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn lớp học cần xóa dưới bảng!", "Thông báo");
+            return;
+        }
+
+        DialogResult hoi = MessageBox.Show("Bạn có chắc chắn muốn xóa lớp học này không?", "Xác nhận xóa",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (hoi != DialogResult.Yes) return;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            //kiem tra xem lop hoc da co hoc vien dang ky chua
+            string sqlCheck = "SELECT COUNT(*) FROM DangKyHoc WHERE MaLop = @maLop";
+            using (var cmdCheck = new SqliteCommand(sqlCheck, conn))
+            {
+                cmdCheck.Parameters.AddWithValue("@maLop", maLopDangChon);
+                long soHocVien = (long)cmdCheck.ExecuteScalar();
+                if (soHocVien > 0)
+                {
+                    MessageBox.Show("Lớp học này đã có học viên đăng ký, không thể xóa!", "Cảnh báo");
+                    return;
+                }
+            }
+
+            string sqlDel = "DELETE FROM LopHoc WHERE MaLop = @maLop";
+            using (var cmdDel = new SqliteCommand(sqlDel, conn))
+            {
+                cmdDel.Parameters.AddWithValue("@maLop", maLopDangChon);
+                cmdDel.ExecuteNonQuery();
+            }
+        }
+
+        maLopDangChon = 0;
+        txtTenLop.Clear();
+        TaiDanhSachLopHoc();
+        MessageBox.Show("Đã xóa lớp học thành công!", "Thông báo");
     }
 }
