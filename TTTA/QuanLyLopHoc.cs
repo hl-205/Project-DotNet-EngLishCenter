@@ -23,6 +23,11 @@ public partial class QuanLyLopHoc : Form
         
         btnSua.Click += btnSua_Click;
         btnXoa.Click += btnXoa_Click;
+        
+        btnLamMoi.Click += btnLamMoi_Click;
+        btnTim.Click += btnTim_Click;
+        btnXuatExcel.Click += btnXuatExcel_Click;
+        btnDong.Click += btnDong_Click;
     }
     
     //lay du lieu khoa hoc, phong hoc, giao vien va ca hoc 
@@ -379,5 +384,66 @@ public partial class QuanLyLopHoc : Form
         txtTenLop.Clear();
         TaiDanhSachLopHoc();
         MessageBox.Show("Đã xóa lớp học thành công!", "Thông báo");
+    }
+    
+    //refresh cac o nhap
+    private void btnLamMoi_Click(object sender, EventArgs e)
+    {
+        maLopDangChon = 0;
+        txtTenLop.Clear();
+        txtTimKiem.Clear();
+
+        if (cboKhoaHoc.Items.Count > 0) cboKhoaHoc.SelectedIndex = 0;
+        if (cboPhongHoc.Items.Count > 0) cboPhongHoc.SelectedIndex = 0;
+        if (cboGiaoVien.Items.Count > 0) cboGiaoVien.SelectedIndex = 0;
+        cboThuHoc.SelectedIndex = 0;
+        cboCaHoc.SelectedIndex = 0;
+        cboTrangThai.SelectedIndex = 0;
+
+        dtpNgayKhaiGiang.Value = DateTime.Now;
+        numSiSoToiDa.Value = 25;
+
+        TaiDanhSachLopHoc();
+    }
+
+    //tim kiem theo ten lop, khoa hoc hoac giang vien
+    private void btnTim_Click(object sender, EventArgs e)
+    {
+        TaiDanhSachLopHoc();
+    }
+    
+    private void btnXuatExcel_Click(object sender, EventArgs e)
+    {
+        if (dgvLopHoc.Rows.Count == 0)
+        {
+            MessageBox.Show("Không có dữ liệu lớp học để xuất!", "Thông báo");
+            return;
+        }
+
+        using (SaveFileDialog sfd = new SaveFileDialog())
+        {
+            sfd.Filter = "Excel CSV (*.csv)|*.csv";
+            sfd.FileName = "DanhSachLopHoc.csv";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine("Mã lớp,Tên lớp,Khóa học,Phòng,Giảng viên,Thứ học,Ca học,Khai giảng,Sĩ số,Trạng thái");
+
+                foreach (DataGridViewRow row in dgvLopHoc.Rows)
+                {
+                    string dong = $"\"{row.Cells[0].Value}\",\"{row.Cells[1].Value}\",\"{row.Cells[2].Value}\",\"{row.Cells[3].Value}\",\"{row.Cells[4].Value}\",\"{row.Cells[5].Value}\",\"{row.Cells[6].Value}\",\"{row.Cells[7].Value}\",\"{row.Cells[8].Value}\",\"{row.Cells[9].Value}\"";
+                    sb.AppendLine(dong);
+                }
+
+                File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
+                MessageBox.Show("Xuất danh sách lớp học ra file Excel thành công!", "Thông báo");
+            }
+        }
+    }
+
+    private void btnDong_Click(object sender, EventArgs e)
+    {
+        this.Close();
     }
 }
