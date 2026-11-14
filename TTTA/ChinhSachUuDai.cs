@@ -18,6 +18,8 @@ public partial class ChinhSachUuDai : Form
         TaiDanhSachUuDai();
 
         dgvUuDai.CellClick += dgvUuDai_CellClick;
+        
+        btnThem.Click += btnThem_Click;
     }
     
     //khoi tao ds doi tuong ap dung uu dai
@@ -97,5 +99,39 @@ public partial class ChinhSachUuDai : Form
         }
 
         txtDieuKien.Text = row.Cells["Ghi chú / Điều kiện"].Value?.ToString() ?? "";
+    }
+    
+    //them uu dai moi
+    private void btnThem_Click(object sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(txtTenUuDai.Text))
+        {
+            MessageBox.Show("Vui lòng nhập tên chương trình ưu đãi!", "Thông báo");
+            return;
+        }
+
+        string ghiChu = string.IsNullOrWhiteSpace(txtDieuKien.Text)
+            ? cboDoiTuong.Text
+            : txtDieuKien.Text.Trim();
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            string sql = @"
+                INSERT INTO ChinhSachUuDai (TenUuDai, PhanTramGiam, GhiChu)
+                VALUES (@ten, @phanTram, @ghiChu)";
+
+            using (var cmd = new SqliteCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@ten", txtTenUuDai.Text.Trim());
+                cmd.Parameters.AddWithValue("@phanTram", (double)numPhanTramGiam.Value);
+                cmd.Parameters.AddWithValue("@ghiChu", ghiChu);
+
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        TaiDanhSachUuDai();
+        MessageBox.Show("Thêm chính sách ưu đãi mới thành công!", "Thông báo");
     }
 }
