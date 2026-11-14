@@ -23,6 +23,11 @@ public partial class ChinhSachUuDai : Form
         
         btnSua.Click += btnSua_Click;
         btnXoa.Click += btnXoa_Click;
+        
+        btnLamMoi.Click += btnLamMoi_Click;
+        btnTim.Click += btnTim_Click;
+        btnXuatExcel.Click += btnXuatExcel_Click;
+        btnDong.Click += btnDong_Click;
     }
     
     //khoi tao ds doi tuong ap dung uu dai
@@ -223,5 +228,60 @@ public partial class ChinhSachUuDai : Form
         txtDieuKien.Clear();
         TaiDanhSachUuDai();
         MessageBox.Show("Đã xóa chính sách ưu đãi thành công!", "Thông báo");
+    }
+    
+    //refresh o nhap
+    private void btnLamMoi_Click(object sender, EventArgs e)
+    {
+        maUuDaiDangChon = 0;
+        txtTenUuDai.Clear();
+        txtDieuKien.Clear();
+        txtTimKiem.Clear();
+        numPhanTramGiam.Value = 10;
+        cboDoiTuong.SelectedIndex = 0;
+        chkDangApDung.Checked = true;
+
+        TaiDanhSachUuDai();
+    }
+
+    //thao tac btn tim kiem theo ten hoac dieu kien uu dai
+    private void btnTim_Click(object sender, EventArgs e)
+    {
+        TaiDanhSachUuDai();
+    }
+
+    private void btnXuatExcel_Click(object sender, EventArgs e)
+    {
+        if (dgvUuDai.Rows.Count == 0)
+        {
+            MessageBox.Show("Không có dữ liệu ưu đãi để xuất!", "Thông báo");
+            return;
+        }
+
+        using (SaveFileDialog sfd = new SaveFileDialog())
+        {
+            sfd.Filter = "Excel CSV (*.csv)|*.csv";
+            sfd.FileName = "DanhSachChinhSachUuDai.csv";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine("Mã ưu đãi,Tên chương trình ưu đãi,Mức giảm (%),Ghi chú / Điều kiện");
+
+                foreach (DataGridViewRow row in dgvUuDai.Rows)
+                {
+                    string dong = $"\"{row.Cells[0].Value}\",\"{row.Cells[1].Value}\",\"{row.Cells[2].Value}\",\"{row.Cells[3].Value}\"";
+                    sb.AppendLine(dong);
+                }
+
+                File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
+                MessageBox.Show("Đã xuất danh sách chính sách ưu đãi ra file Excel thành công!", "Thông báo");
+            }
+        }
+    }
+
+    private void btnDong_Click(object sender, EventArgs e)
+    {
+        this.Close();
     }
 }
