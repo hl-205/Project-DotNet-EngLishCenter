@@ -20,6 +20,10 @@ public partial class QuanLyHocVien : Form
         
         btnThem.Click += btnThem_Click;
         btnSua.Click += btnSua_Click;
+        
+        btnXoa.Click += btnXoa_Click;
+        btnLamMoi.Click += btnLamMoi_Click;
+        btnDong.Click += btnDong_Click;
     }
     
     //gia tri ban dau cua gioi tinh
@@ -198,5 +202,73 @@ public partial class QuanLyHocVien : Form
 
         TaiDanhSachHocVien();
         MessageBox.Show("Cập nhật thông tin học viên thành công!", "Thông báo");
+    }
+    
+    //xoa hoc vien dang chon (neu da dang ky lop thi khong dc xoa)
+    private void btnXoa_Click(object sender, EventArgs e)
+    {
+        if (maHVDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn học viên cần xóa dưới bảng!", "Thông báo");
+            return;
+        }
+
+        DialogResult hoi = MessageBox.Show("Bạn có chắc chắn muốn xóa hồ sơ học viên này?", "Xác nhận xóa",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (hoi != DialogResult.Yes) return;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            //kiem tra hoc vien da co trong bang DangKyHoc chua
+            string sqlCheck = "SELECT COUNT(*) FROM DangKyHoc WHERE MaHV = @maHV";
+            using (var cmdCheck = new SqliteCommand(sqlCheck, conn))
+            {
+                cmdCheck.Parameters.AddWithValue("@maHV", maHVDangChon);
+                long daDangKy = (long)cmdCheck.ExecuteScalar();
+                if (daDangKy > 0)
+                {
+                    MessageBox.Show("Học viên này đã đăng ký lớp học, không thể xóa hồ sơ!", "Cảnh báo");
+                    return;
+                }
+            }
+
+            string sqlDel = "DELETE FROM HocVien WHERE MaHV = @maHV";
+            using (var cmdDel = new SqliteCommand(sqlDel, conn))
+            {
+                cmdDel.Parameters.AddWithValue("@maHV", maHVDangChon);
+                cmdDel.ExecuteNonQuery();
+            }
+        }
+
+        LamMoiOThongTin();
+        TaiDanhSachHocVien();
+        MessageBox.Show("Đã xóa hồ sơ học viên thành công!", "Thông báo");
+    }
+
+    //refresh o de nhap hoc vien moi
+    private void LamMoiOThongTin()
+    {
+        maHVDangChon = 0;
+        txtHoTen.Clear();
+        txtSDT.Clear();
+        txtEmail.Clear();
+        txtDiaChi.Clear();
+        txtTimKiem.Clear();
+        cboGioiTinh.SelectedIndex = 0;
+        dtpNgaySinh.Value = DateTime.Now;
+        chkHocVienCu.Checked = false;
+    }
+
+    private void btnLamMoi_Click(object sender, EventArgs e)
+    {
+        LamMoiOThongTin();
+        TaiDanhSachHocVien();
+    }
+
+    private void btnDong_Click(object sender, EventArgs e)
+    {
+        this.Close();
     }
 }
