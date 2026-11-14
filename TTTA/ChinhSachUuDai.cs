@@ -20,6 +20,9 @@ public partial class ChinhSachUuDai : Form
         dgvUuDai.CellClick += dgvUuDai_CellClick;
         
         btnThem.Click += btnThem_Click;
+        
+        btnSua.Click += btnSua_Click;
+        btnXoa.Click += btnXoa_Click;
     }
     
     //khoi tao ds doi tuong ap dung uu dai
@@ -133,5 +136,92 @@ public partial class ChinhSachUuDai : Form
 
         TaiDanhSachUuDai();
         MessageBox.Show("Thêm chính sách ưu đãi mới thành công!", "Thông báo");
+    }
+    
+    //cap nhat chinh sach uu dai dang chon
+    private void btnSua_Click(object sender, EventArgs e)
+    {
+        if (maUuDaiDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn một chính sách ưu đãi dưới bảng để cập nhật!", "Thông báo");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(txtTenUuDai.Text))
+        {
+            MessageBox.Show("Tên chương trình ưu đãi không được để trống!", "Thông báo");
+            return;
+        }
+
+        string ghiChu = string.IsNullOrWhiteSpace(txtDieuKien.Text)
+            ? cboDoiTuong.Text
+            : txtDieuKien.Text.Trim();
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            string sql = @"
+                UPDATE ChinhSachUuDai
+                SET TenUuDai = @ten, PhanTramGiam = @phanTram, GhiChu = @ghiChu
+                WHERE MaUuDai = @ma";
+
+            using (var cmd = new SqliteCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@ten", txtTenUuDai.Text.Trim());
+                cmd.Parameters.AddWithValue("@phanTram", (double)numPhanTramGiam.Value);
+                cmd.Parameters.AddWithValue("@ghiChu", ghiChu);
+                cmd.Parameters.AddWithValue("@ma", maUuDaiDangChon);
+
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        TaiDanhSachUuDai();
+        MessageBox.Show("Đã cập nhật chính sách ưu đãi thành công!", "Thông báo");
+    }
+
+    //xoa chinh sach uu dai (neu da ap dung trong DangKyHoc thi khong dc xoa)
+    private void btnXoa_Click(object sender, EventArgs e)
+    {
+        if (maUuDaiDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn chính sách ưu đãi cần xóa dưới bảng!", "Thông báo");
+            return;
+        }
+
+        DialogResult xacNhan = MessageBox.Show("Bạn có chắc muốn xóa chính sách ưu đãi này?", "Xác nhận xóa",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (xacNhan != DialogResult.Yes) return;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            //kiem tra xem ma uu dai da duoc su dung khi dang ky hoc chua
+            string sqlCheck = "SELECT COUNT(*) FROM DangKyHoc WHERE MaUuDai = @ma";
+            using (var cmdCheck = new SqliteCommand(sqlCheck, conn))
+            {
+                cmdCheck.Parameters.AddWithValue("@ma", maUuDaiDangChon);
+                long dangSuDung = (long)cmdCheck.ExecuteScalar();
+                if (dangSuDung > 0)
+                {
+                    MessageBox.Show("Chính sách ưu đãi này đã được áp dụng cho học viên đăng ký, không thể xóa!", "Cảnh báo");
+                    return;
+                }
+            }
+
+            string sqlDel = "DELETE FROM ChinhSachUuDai WHERE MaUuDai = @ma";
+            using (var cmdDel = new SqliteCommand(sqlDel, conn))
+            {
+                cmdDel.Parameters.AddWithValue("@ma", maUuDaiDangChon);
+                cmdDel.ExecuteNonQuery();
+            }
+        }
+
+        maUuDaiDangChon = 0;
+        txtTenUuDai.Clear();
+        txtDieuKien.Clear();
+        TaiDanhSachUuDai();
+        MessageBox.Show("Đã xóa chính sách ưu đãi thành công!", "Thông báo");
     }
 }
