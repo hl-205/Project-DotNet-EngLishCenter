@@ -37,6 +37,9 @@
       <Compile Update="ChinhSachUuDai.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="QuanLyLopHoc.cs">
+        <SubType>Form</SubType>
+      </Compile>
     </ItemGroup>
 
 </Project>
