@@ -37,7 +37,9 @@ namespace TTTA
                         MatKhau TEXT NOT NULL,
                         HoTen TEXT NOT NULL,
                         VaiTro TEXT NOT NULL,
-                        Email TEXT
+                        Email TEXT,
+                        TrangThai TEXT DEFAULT 'Hoạt động',
+                        NgayTao TEXT
                     );
 
                     CREATE TABLE IF NOT EXISTS PhongHoc (
@@ -140,6 +142,7 @@ namespace TTTA
                 }
 
                 DamBaoCotEmailTaiKhoan(conn);
+                DamBaoCotTrangThaiNgayTaoTaiKhoan(conn);
 
                 //ham them du lieu mau ban dau
                 ThemDuLieuMau(conn);
@@ -176,6 +179,38 @@ namespace TTTA
             update.ExecuteNonQuery();
         }
 
+        private static void DamBaoCotTrangThaiNgayTaoTaiKhoan(SqliteConnection conn)
+        {
+            var cotHienCo = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (var cmd = new SqliteCommand("PRAGMA table_info(TaiKhoan)", conn))
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                    cotHienCo.Add(reader["name"].ToString() ?? "");
+            }
+
+            if (!cotHienCo.Contains("TrangThai"))
+            {
+                using var alter = new SqliteCommand(
+                    "ALTER TABLE TaiKhoan ADD COLUMN TrangThai TEXT DEFAULT 'Hoạt động'", conn);
+                alter.ExecuteNonQuery();
+            }
+
+            if (!cotHienCo.Contains("NgayTao"))
+            {
+                using var alter = new SqliteCommand("ALTER TABLE TaiKhoan ADD COLUMN NgayTao TEXT", conn);
+                alter.ExecuteNonQuery();
+            }
+
+            using var update = new SqliteCommand(@"
+                UPDATE TaiKhoan SET TrangThai = 'Hoạt động'
+                WHERE TrangThai IS NULL OR TrangThai = '';
+                UPDATE TaiKhoan SET NgayTao = date('now')
+                WHERE NgayTao IS NULL OR NgayTao = '';
+            ", conn);
+            update.ExecuteNonQuery();
+        }
+
         private static void ThemDuLieuMau(SqliteConnection conn)
         {
             //neu co tai khoan roi thi khong them lai nua
@@ -186,10 +221,14 @@ namespace TTTA
             }
 
             string sqlMau = @"
-                INSERT INTO TaiKhoan (TenDangNhap, MatKhau, HoTen, VaiTro, Email) VALUES
-                ('admin', '123', 'Nguyen Quan Tri', 'Admin', 'quantri.poly@gmail.com'),
-                ('letan', '123', 'Le Thanh Nga', 'LeTan', 'letan.poly@gmail.com'),
-                ('giaovien', '123', 'Tran Minh Tuan', 'GiaoVien', 'giaovien.poly@gmail.com');
+                INSERT INTO TaiKhoan (TenDangNhap, MatKhau, HoTen, VaiTro, Email, TrangThai, NgayTao) VALUES
+                ('admin', '123', 'Nguyễn Quản Trị', 'Admin', 'quantri.poly@gmail.com', 'Hoạt động', '2024-01-15'),
+                ('gv_minhtuan', '123', 'Trần Minh Tuấn', 'GiaoVien', 'giaovien.poly@gmail.com', 'Hoạt động', '2024-01-20'),
+                ('letan_nga', '123', 'Lê Thanh Nga', 'LeTan', 'letan.poly@gmail.com', 'Hoạt động', '2024-02-10'),
+                ('gv_huongly', '123', 'Phạm Hương Ly', 'GiaoVien', 'huongly@ttta.edu.vn', 'Hoạt động', '2024-03-05'),
+                ('letan_khoa', '123', 'Đỗ Đăng Khoa', 'LeTan', 'khoa@ttta.edu.vn', 'Đã khóa', '2024-04-05'),
+                ('letan', '123', 'Lê Thanh Nga', 'LeTan', 'letan.poly@gmail.com', 'Hoạt động', '2024-02-10'),
+                ('giaovien', '123', 'Trần Minh Tuấn', 'GiaoVien', 'giaovien.poly@gmail.com', 'Hoạt động', '2024-01-20');
 
                 INSERT INTO KhoaHoc (TenKhoaHoc, MucTieuDauRa, SoBuoiHoc, HocPhiGoc, MoTa) VALUES
                 ('TOEIC 550+', 'TOEIC 550', 24, 4500000, 'Luyen thi TOEIC co ban'),

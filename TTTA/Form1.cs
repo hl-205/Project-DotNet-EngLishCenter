@@ -75,7 +75,7 @@ namespace TTTA
             btnQLHocVien.Click += (_, _) => ThongBaoChuaLam("Quản lý Học viên");
             btnQLLopHoc.Click += (_, _) => ThongBaoChuaLam("Quản lý Lớp học");
             btnQLKhoaHoc.Click += (_, _) => ThongBaoChuaLam("Quản lý Khóa học");
-            btnQLTaiKhoan.Click += (_, _) => ThongBaoChuaLam("Quản lý Tài khoản");
+            btnQLTaiKhoan.Click += (_, _) => MoQuanLyTaiKhoan();
             btnThuHocPhiBienLai.Click += (_, _) => ThongBaoChuaLam("Thu học phí & Biên lai");
             btnDiemDanh.Click += (_, _) => ThongBaoChuaLam("Điểm danh buổi học");
             btnBaoCaoThongKe.Click += (_, _) => ThongBaoChuaLam("Báo cáo thống kê");
@@ -105,6 +105,19 @@ namespace TTTA
             {
                 _hoTen = frm.HoTenMoi;
             }
+        }
+
+        private void MoQuanLyTaiKhoan()
+        {
+            if (_vaiTro != "Admin")
+            {
+                MessageBox.Show("Chỉ Quản trị viên mới được quản lý tài khoản người dùng!",
+                    "Không có quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using var frm = new FrmQuanLyTaiKhoan(_tenDangNhap);
+            frm.ShowDialog(this);
         }
 
         private void Form1_KeyDown(object? sender, KeyEventArgs e)
