@@ -24,6 +24,14 @@ partial class ChinhSachUuDai
     private System.Windows.Forms.Button btnSua;
     private System.Windows.Forms.Button btnXoa;
     private System.Windows.Forms.Button btnLamMoi;
+    
+    private System.Windows.Forms.Label lblTimKiem;
+    private System.Windows.Forms.TextBox txtTimKiem;
+    private System.Windows.Forms.Button btnTim;
+    private System.Windows.Forms.Label lblTongUuDai;
+    private System.Windows.Forms.DataGridView dgvUuDai;
+    private System.Windows.Forms.Button btnXuatExcel;
+    private System.Windows.Forms.Button btnDong;
 
     /// <summary>
     /// Clean up any resources being used.
@@ -145,6 +153,61 @@ partial class ChinhSachUuDai
         this.Controls.Add(this.btnSua);
         this.Controls.Add(this.btnXoa);
         this.Controls.Add(this.btnLamMoi);
+        
+        this.lblTimKiem = new System.Windows.Forms.Label();
+        this.txtTimKiem = new System.Windows.Forms.TextBox();
+        this.btnTim = new System.Windows.Forms.Button();
+        this.lblTongUuDai = new System.Windows.Forms.Label();
+        this.dgvUuDai = new System.Windows.Forms.DataGridView();
+        this.btnXuatExcel = new System.Windows.Forms.Button();
+        this.btnDong = new System.Windows.Forms.Button();
+
+        //khu vuc tim kiem va thong ke so luong chinh sach
+        this.lblTimKiem.Text = "Tìm tên ưu đãi:";
+        this.lblTimKiem.Location = new System.Drawing.Point(520, 163);
+        this.lblTimKiem.AutoSize = true;
+
+        this.txtTimKiem.Location = new System.Drawing.Point(675, 159);
+        this.txtTimKiem.Size = new System.Drawing.Size(200, 28);
+
+        this.btnTim.Text = "Tìm kiếm";
+        this.btnTim.Location = new System.Drawing.Point(885, 155);
+        this.btnTim.Size = new System.Drawing.Size(110, 35);
+
+        this.lblTongUuDai.Text = "Tổng: 0 chính sách";
+        this.lblTongUuDai.Location = new System.Drawing.Point(1010, 163);
+        this.lblTongUuDai.AutoSize = true;
+        this.lblTongUuDai.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+
+        //bang ds chinh sach uu dai
+        this.dgvUuDai.Location = new System.Drawing.Point(15, 205);
+        this.dgvUuDai.Size = new System.Drawing.Size(1150, 365);
+        this.dgvUuDai.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        this.dgvUuDai.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+        this.dgvUuDai.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+        this.dgvUuDai.ReadOnly = true;
+        this.dgvUuDai.AllowUserToAddRows = false;
+        this.dgvUuDai.RowHeadersVisible = false;
+        this.dgvUuDai.ColumnHeadersHeight = 35;
+
+        //nut xuat excel va dong form
+        this.btnXuatExcel.Text = "Xuất Excel";
+        this.btnXuatExcel.Location = new System.Drawing.Point(15, 585);
+        this.btnXuatExcel.Size = new System.Drawing.Size(140, 38);
+        this.btnXuatExcel.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+
+        this.btnDong.Text = "Đóng cửa sổ";
+        this.btnDong.Location = new System.Drawing.Point(1025, 585);
+        this.btnDong.Size = new System.Drawing.Size(140, 38);
+        this.btnDong.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+
+        this.Controls.Add(this.lblTimKiem);
+        this.Controls.Add(this.txtTimKiem);
+        this.Controls.Add(this.btnTim);
+        this.Controls.Add(this.lblTongUuDai);
+        this.Controls.Add(this.dgvUuDai);
+        this.Controls.Add(this.btnXuatExcel);
+        this.Controls.Add(this.btnDong);
     }
 
     #endregion
