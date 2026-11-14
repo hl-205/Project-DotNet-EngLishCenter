@@ -35,6 +35,14 @@ partial class QuanLyLopHoc
     private System.Windows.Forms.Button btnSua;
     private System.Windows.Forms.Button btnXoa;
     private System.Windows.Forms.Button btnLamMoi;
+    
+    private System.Windows.Forms.Label lblTimKiem;
+    private System.Windows.Forms.TextBox txtTimKiem;
+    private System.Windows.Forms.Button btnTim;
+    private System.Windows.Forms.Label lblTongLop;
+    private System.Windows.Forms.DataGridView dgvLopHoc;
+    private System.Windows.Forms.Button btnXuatExcel;
+    private System.Windows.Forms.Button btnDong;
 
     /// <summary>
     /// Clean up any resources being used.
@@ -208,6 +216,60 @@ partial class QuanLyLopHoc
         this.Controls.Add(this.btnSua);
         this.Controls.Add(this.btnXoa);
         this.Controls.Add(this.btnLamMoi);
+        
+        this.lblTimKiem = new System.Windows.Forms.Label();
+        this.txtTimKiem = new System.Windows.Forms.TextBox();
+        this.btnTim = new System.Windows.Forms.Button();
+        this.lblTongLop = new System.Windows.Forms.Label();
+        this.dgvLopHoc = new System.Windows.Forms.DataGridView();
+        this.btnXuatExcel = new System.Windows.Forms.Button();
+        this.btnDong = new System.Windows.Forms.Button();
+
+        //tim kiem lop hoc
+        this.lblTimKiem.Text = "Tìm tên lớp:";
+        this.lblTimKiem.Location = new System.Drawing.Point(520, 198);
+        this.lblTimKiem.AutoSize = true;
+
+        this.txtTimKiem.Location = new System.Drawing.Point(655, 194);
+        this.txtTimKiem.Size = new System.Drawing.Size(210, 28);
+
+        this.btnTim.Text = "Tìm kiếm";
+        this.btnTim.Location = new System.Drawing.Point(875, 190);
+        this.btnTim.Size = new System.Drawing.Size(110, 35);
+
+        this.lblTongLop.Text = "Tổng: 0 lớp";
+        this.lblTongLop.Location = new System.Drawing.Point(1000, 198);
+        this.lblTongLop.AutoSize = true;
+        this.lblTongLop.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+
+        //bang ds lop hoc
+        this.dgvLopHoc.Location = new System.Drawing.Point(15, 240);
+        this.dgvLopHoc.Size = new System.Drawing.Size(1150, 330);
+        this.dgvLopHoc.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        this.dgvLopHoc.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+        this.dgvLopHoc.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+        this.dgvLopHoc.ReadOnly = true;
+        this.dgvLopHoc.AllowUserToAddRows = false;
+        this.dgvLopHoc.RowHeadersVisible = false;
+        this.dgvLopHoc.ColumnHeadersHeight = 35;
+        
+        this.btnXuatExcel.Text = "Xuất Excel";
+        this.btnXuatExcel.Location = new System.Drawing.Point(15, 585);
+        this.btnXuatExcel.Size = new System.Drawing.Size(140, 38);
+        this.btnXuatExcel.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+
+        this.btnDong.Text = "Đóng cửa sổ";
+        this.btnDong.Location = new System.Drawing.Point(1025, 585);
+        this.btnDong.Size = new System.Drawing.Size(140, 38);
+        this.btnDong.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+
+        this.Controls.Add(this.lblTimKiem);
+        this.Controls.Add(this.txtTimKiem);
+        this.Controls.Add(this.btnTim);
+        this.Controls.Add(this.lblTongLop);
+        this.Controls.Add(this.dgvLopHoc);
+        this.Controls.Add(this.btnXuatExcel);
+        this.Controls.Add(this.btnDong);
     }
 
     #endregion

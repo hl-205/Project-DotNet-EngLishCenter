@@ -15,6 +15,9 @@ public partial class QuanLyLopHoc : Form
     {
         InitializeComponent();
         NapDanhMucComboBox();
+        TaiDanhSachLopHoc();
+        
+        dgvLopHoc.CellClick += dgvLopHoc_CellClick;
     }
     
     //lay du lieu khoa hoc, phong hoc, giao vien va ca hoc 
@@ -91,5 +94,103 @@ public partial class QuanLyLopHoc : Form
         cboTrangThai.Items.Add("Dang hoc");
         cboTrangThai.Items.Add("Da ket thuc");
         cboTrangThai.SelectedIndex = 0;
+    }
+    
+    //lay ds lop hoc ket noi voi khoa hoc, phong hoc va giao vien
+    private void TaiDanhSachLopHoc()
+    {
+        DataTable dt = new DataTable();
+        dt.Columns.Add("Mã lớp");
+        dt.Columns.Add("Tên lớp");
+        dt.Columns.Add("Khóa học");
+        dt.Columns.Add("Phòng");
+        dt.Columns.Add("Giảng viên");
+        dt.Columns.Add("Thứ học");
+        dt.Columns.Add("Ca học");
+        dt.Columns.Add("Khai giảng");
+        dt.Columns.Add("Sĩ số");
+        dt.Columns.Add("Trạng thái");
+
+        int dem = 0;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            string sql = @"
+                SELECT lh.MaLop, lh.TenLop, kh.TenKhoaHoc, ph.TenPhong, gv.HoTenGV,
+                       lh.ThuHoc, lh.CaHoc, lh.NgayKhaiGiang, lh.SiSoToiDa, lh.TrangThai
+                FROM LopHoc lh
+                JOIN KhoaHoc kh ON lh.MaKhoaHoc = kh.MaKhoaHoc
+                JOIN PhongHoc ph ON lh.MaPhong = ph.MaPhong
+                JOIN GiaoVien gv ON lh.MaGV = gv.MaGV
+                WHERE 1=1";
+
+            if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+            {
+                sql += " AND (lh.TenLop LIKE @tuKhoa OR kh.TenKhoaHoc LIKE @tuKhoa OR gv.HoTenGV LIKE @tuKhoa)";
+            }
+
+            using (var cmd = new SqliteCommand(sql, conn))
+            {
+                if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                {
+                    cmd.Parameters.AddWithValue("@tuKhoa", "%" + txtTimKiem.Text.Trim() + "%");
+                }
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        dem++;
+                        dt.Rows.Add(
+                            "LH-" + reader["MaLop"].ToString(),
+                            reader["TenLop"].ToString(),
+                            reader["TenKhoaHoc"].ToString(),
+                            reader["TenPhong"].ToString(),
+                            reader["HoTenGV"].ToString(),
+                            reader["ThuHoc"].ToString(),
+                            reader["CaHoc"].ToString(),
+                            reader["NgayKhaiGiang"].ToString(),
+                            reader["SiSoToiDa"].ToString(),
+                            reader["TrangThai"].ToString()
+                        );
+                    }
+                }
+            }
+        }
+
+        dgvLopHoc.DataSource = dt;
+        lblTongLop.Text = $"Tổng: {dem} lớp";
+    }
+
+    //lay thong tin vao cac o nhap
+    private void dgvLopHoc_CellClick(object sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0 || dgvLopHoc.CurrentRow == null) return;
+
+        DataGridViewRow row = dgvLopHoc.CurrentRow;
+        string maText = row.Cells["Mã lớp"].Value?.ToString() ?? "";
+        if (string.IsNullOrEmpty(maText)) return;
+
+        maLopDangChon = Convert.ToInt32(maText.Replace("LH-", ""));
+        txtTenLop.Text = row.Cells["Tên lớp"].Value?.ToString() ?? "";
+        cboKhoaHoc.Text = row.Cells["Khóa học"].Value?.ToString() ?? "";
+        cboPhongHoc.Text = row.Cells["Phòng"].Value?.ToString() ?? "";
+        cboGiaoVien.Text = row.Cells["Giảng viên"].Value?.ToString() ?? "";
+        cboThuHoc.Text = row.Cells["Thứ học"].Value?.ToString() ?? "";
+        cboCaHoc.Text = row.Cells["Ca học"].Value?.ToString() ?? "";
+
+        string ngayKG = row.Cells["Khai giảng"].Value?.ToString() ?? "";
+        if (DateTime.TryParse(ngayKG, out DateTime kg))
+        {
+            dtpNgayKhaiGiang.Value = kg;
+        }
+
+        if (decimal.TryParse(row.Cells["Sĩ số"].Value?.ToString(), out decimal siSo))
+        {
+            numSiSoToiDa.Value = siSo;
+        }
+
+        cboTrangThai.Text = row.Cells["Trạng thái"].Value?.ToString() ?? "Dang mo";
     }
 }
