@@ -1,9 +1,122 @@
-﻿namespace TTTA;
+﻿using System;
+using System.Data;
+using System.Windows.Forms;
+using Microsoft.Data.Sqlite;
+
+namespace TTTA;
 
 public partial class QuanLyHocVien : Form
 {
+    private int maHVDangChon = 0;
+    
     public QuanLyHocVien()
     {
         InitializeComponent();
+        KhoiTaoMacDinh();
+        TaiDanhSachHocVien();
+        
+        btnTim.Click += btnTim_Click;
+        dgvHocVien.CellClick += dgvHocVien_CellClick;
+    }
+    
+    //gia tri ban dau cua gioi tinh
+    private void KhoiTaoMacDinh()
+    {
+        cboGioiTinh.Items.Clear();
+        cboGioiTinh.Items.Add("Nam");
+        cboGioiTinh.Items.Add("Nu");
+        cboGioiTinh.SelectedIndex = 0;
+    }
+
+    //load danh sach hoc vien tu bang HocVien
+    private void TaiDanhSachHocVien()
+    {
+        DataTable dt = new DataTable();
+        dt.Columns.Add("Mã HV");
+        dt.Columns.Add("Họ tên học viên");
+        dt.Columns.Add("Ngày sinh");
+        dt.Columns.Add("Giới tính");
+        dt.Columns.Add("Số điện thoại");
+        dt.Columns.Add("Email");
+        dt.Columns.Add("Địa chỉ");
+        dt.Columns.Add("Phân loại");
+
+        int dem = 0;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            string sql = "SELECT * FROM HocVien WHERE 1=1";
+
+            if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+            {
+                sql += " AND (HoTenHV LIKE @tuKhoa OR SoDienThoai LIKE @tuKhoa)";
+            }
+
+            using (var cmd = new SqliteCommand(sql, conn))
+            {
+                if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                {
+                    cmd.Parameters.AddWithValue("@tuKhoa", "%" + txtTimKiem.Text.Trim() + "%");
+                }
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        dem++;
+                        int laHVCu = Convert.ToInt32(reader["LaHocVienCu"]);
+
+                        dt.Rows.Add(
+                            "HV-" + reader["MaHV"].ToString(),
+                            reader["HoTenHV"].ToString(),
+                            reader["NgaySinh"].ToString(),
+                            reader["GioiTinh"].ToString(),
+                            reader["SoDienThoai"].ToString(),
+                            reader["Email"].ToString(),
+                            reader["DiaChi"].ToString(),
+                            laHVCu == 1 ? "Học viên cũ" : "Học viên mới"
+                        );
+                    }
+                }
+            }
+        }
+
+        dgvHocVien.DataSource = dt;
+        lblTongHV.Text = $"Tổng số: {dem} học viên";
+    }
+
+    //thao tac btn tim kiem theo ten hoac sdt
+    private void btnTim_Click(object sender, EventArgs e)
+    {
+        TaiDanhSachHocVien();
+    }
+
+    //click vao dong tren bang thi do du lieu nguoc len cac o textbox
+    private void dgvHocVien_CellClick(object sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0 || dgvHocVien.CurrentRow == null) return;
+
+        DataGridViewRow row = dgvHocVien.CurrentRow;
+        string maText = row.Cells["Mã HV"].Value?.ToString() ?? "";
+        if (string.IsNullOrEmpty(maText)) return;
+
+        maHVDangChon = Convert.ToInt32(maText.Replace("HV-", ""));
+        txtHoTen.Text = row.Cells["Họ tên học viên"].Value?.ToString() ?? "";
+        txtSDT.Text = row.Cells["Số điện thoại"].Value?.ToString() ?? "";
+        txtEmail.Text = row.Cells["Email"].Value?.ToString() ?? "";
+        txtDiaChi.Text = row.Cells["Địa chỉ"].Value?.ToString() ?? "";
+
+        string gt = row.Cells["Giới tính"].Value?.ToString() ?? "Nam";
+        cboGioiTinh.Text = gt;
+
+        string ngaySinhStr = row.Cells["Ngày sinh"].Value?.ToString() ?? "";
+        if (DateTime.TryParse(ngaySinhStr, out DateTime ns))
+        {
+            dtpNgaySinh.Value = ns;
+        }
+
+        string phanLoai = row.Cells["Phân loại"].Value?.ToString() ?? "";
+        chkHocVienCu.Checked = (phanLoai == "Học viên cũ");
     }
 }
