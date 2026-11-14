@@ -25,6 +25,9 @@
       <Compile Update="CanhBaoVangHoc.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="QuanLyHocVien.cs">
+          <SubType>Form</SubType>
+      </Compile>
       <Compile Update="FrmThongTinCaNhan.cs">
         <SubType>Form</SubType>
       </Compile>
