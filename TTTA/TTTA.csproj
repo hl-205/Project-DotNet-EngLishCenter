@@ -40,6 +40,9 @@
       <Compile Update="QuanLyLopHoc.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="QuanLiDanhMucKhoaHoc.cs">
+        <SubType>Form</SubType>
+      </Compile>
     </ItemGroup>
 
 </Project>

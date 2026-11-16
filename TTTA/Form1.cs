@@ -74,7 +74,7 @@ namespace TTTA
 
             btnQLHocVien.Click += (_, _) => ThongBaoChuaLam("Quản lý Học viên");
             btnQLLopHoc.Click += (_, _) => ThongBaoChuaLam("Quản lý Lớp học");
-            btnQLKhoaHoc.Click += (_, _) => ThongBaoChuaLam("Quản lý Khóa học");
+            btnQLKhoaHoc.Click += (_, _) => MoQuanLyDanhMucKhoaHoc();
             btnQLTaiKhoan.Click += (_, _) => MoQuanLyTaiKhoan();
             btnThuHocPhiBienLai.Click += (_, _) => ThongBaoChuaLam("Thu học phí & Biên lai");
             btnDiemDanh.Click += (_, _) => ThongBaoChuaLam("Điểm danh buổi học");
@@ -105,6 +105,12 @@ namespace TTTA
             {
                 _hoTen = frm.HoTenMoi;
             }
+        }
+
+        private void MoQuanLyDanhMucKhoaHoc()
+        {
+            using var frm = new QuanLiDanhMucKhoaHoc();
+            frm.ShowDialog(this);
         }
 
         private void MoQuanLyTaiKhoan()
