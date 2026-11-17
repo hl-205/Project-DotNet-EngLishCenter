@@ -7,6 +7,7 @@ partial class Form1
     private System.Windows.Forms.MenuStrip menuStrip;
     private System.Windows.Forms.ToolStripMenuItem mnuHocVien;
     private System.Windows.Forms.ToolStripMenuItem mnuLopHoc;
+    private System.Windows.Forms.ToolStripMenuItem mnuDanhMucPhongHoc;
     private System.Windows.Forms.ToolStripMenuItem mnuGiangVien;
     private System.Windows.Forms.ToolStripMenuItem mnuHocPhi;
     private System.Windows.Forms.ToolStripMenuItem mnuBaoCao;
@@ -98,6 +99,7 @@ partial class Form1
         this.menuStrip = new System.Windows.Forms.MenuStrip();
         this.mnuHocVien = new System.Windows.Forms.ToolStripMenuItem();
         this.mnuLopHoc = new System.Windows.Forms.ToolStripMenuItem();
+        this.mnuDanhMucPhongHoc = new System.Windows.Forms.ToolStripMenuItem();
         this.mnuGiangVien = new System.Windows.Forms.ToolStripMenuItem();
         this.mnuHocPhi = new System.Windows.Forms.ToolStripMenuItem();
         this.mnuBaoCao = new System.Windows.Forms.ToolStripMenuItem();
@@ -200,6 +202,8 @@ partial class Form1
 
         this.mnuHocVien.Text = "&Học viên";
         this.mnuLopHoc.Text = "&Lớp học";
+        this.mnuDanhMucPhongHoc.Text = "Quản lý danh mục phòng học";
+        this.mnuLopHoc.DropDownItems.Add(this.mnuDanhMucPhongHoc);
         this.mnuGiangVien.Text = "&Giảng viên";
         this.mnuHocPhi.Text = "&Học phí";
         this.mnuBaoCao.Text = "&Báo cáo";
