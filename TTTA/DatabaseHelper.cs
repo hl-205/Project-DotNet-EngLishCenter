@@ -143,9 +143,26 @@ namespace TTTA
 
                 DamBaoCotEmailTaiKhoan(conn);
                 DamBaoCotTrangThaiNgayTaoTaiKhoan(conn);
+                DamBaoCotGhiChuPhongHoc(conn);
 
                 //ham them du lieu mau ban dau
                 ThemDuLieuMau(conn);
+            }
+        }
+
+        private static void DamBaoCotGhiChuPhongHoc(SqliteConnection conn)
+        {
+            using var check = new SqliteCommand("PRAGMA table_info(PhongHoc)", conn);
+            using var reader = check.ExecuteReader();
+            bool coGhiChu = false;
+            while (reader.Read())
+                if (string.Equals(reader["name"].ToString(), "GhiChu", StringComparison.OrdinalIgnoreCase))
+                    coGhiChu = true;
+            reader.Close();
+            if (!coGhiChu)
+            {
+                using var alter = new SqliteCommand("ALTER TABLE PhongHoc ADD COLUMN GhiChu TEXT", conn);
+                alter.ExecuteNonQuery();
             }
         }
         
