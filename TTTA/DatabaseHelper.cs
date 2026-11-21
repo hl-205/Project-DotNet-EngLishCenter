@@ -144,6 +144,7 @@ namespace TTTA
                 DamBaoCotEmailTaiKhoan(conn);
                 DamBaoCotTrangThaiNgayTaoTaiKhoan(conn);
                 DamBaoCotGhiChuPhongHoc(conn);
+                DamBaoCotTrangThaiUuDai(conn);
 
                 //ham them du lieu mau ban dau
                 ThemDuLieuMau(conn);
@@ -163,6 +164,32 @@ namespace TTTA
             {
                 using var alter = new SqliteCommand("ALTER TABLE PhongHoc ADD COLUMN GhiChu TEXT", conn);
                 alter.ExecuteNonQuery();
+            }
+        }
+        
+        
+        private static void DamBaoCotTrangThaiUuDai(SqliteConnection conn)
+        {
+            bool coTrangThai = false;
+            using (var cmd = new SqliteCommand("PRAGMA table_info(ChinhSachUuDai)", conn))
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    if (reader["name"].ToString() == "TrangThai")
+                    {
+                        coTrangThai = true;
+                    }
+                }
+            }
+
+            //1 la dang ap dung, 0 la ngung ap dung
+            if (!coTrangThai)
+            {
+                using (var alter = new SqliteCommand("ALTER TABLE ChinhSachUuDai ADD COLUMN TrangThai INTEGER DEFAULT 1", conn))
+                {
+                    alter.ExecuteNonQuery();
+                }
             }
         }
         
