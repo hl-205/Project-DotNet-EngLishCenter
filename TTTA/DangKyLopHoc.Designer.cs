@@ -117,39 +117,39 @@ partial class DangKyLopHoc
         this.lblHocVien.Text = "Học viên (*):";
         this.lblHocVien.Location = new System.Drawing.Point(15, 34);
         this.lblHocVien.AutoSize = true;
-        this.cboHocVien.Location = new System.Drawing.Point(140, 30);
-        this.cboHocVien.Size = new System.Drawing.Size(540, 28);
+        this.cboHocVien.Location = new System.Drawing.Point(170, 30);
+        this.cboHocVien.Size = new System.Drawing.Size(510, 28);
         this.cboHocVien.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 
         this.lblLopHoc.Text = "Lớp học (*):";
         this.lblLopHoc.Location = new System.Drawing.Point(15, 70);
         this.lblLopHoc.AutoSize = true;
-        this.cboLopHoc.Location = new System.Drawing.Point(140, 66);
-        this.cboLopHoc.Size = new System.Drawing.Size(540, 28);
+        this.cboLopHoc.Location = new System.Drawing.Point(170, 66);
+        this.cboLopHoc.Size = new System.Drawing.Size(510, 28);
         this.cboLopHoc.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 
         this.lblUuDai.Text = "Ưu đãi:";
         this.lblUuDai.Location = new System.Drawing.Point(15, 106);
         this.lblUuDai.AutoSize = true;
-        this.cboUuDai.Location = new System.Drawing.Point(140, 102);
-        this.cboUuDai.Size = new System.Drawing.Size(300, 28);
+        this.cboUuDai.Location = new System.Drawing.Point(170, 102);
+        this.cboUuDai.Size = new System.Drawing.Size(260, 28);
         this.cboUuDai.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 
         this.lblNgayDK.Text = "Ngày ĐK:";
-        this.lblNgayDK.Location = new System.Drawing.Point(460, 106);
+        this.lblNgayDK.Location = new System.Drawing.Point(450, 106);
         this.lblNgayDK.AutoSize = true;
-        this.dtpNgayDangKy.Location = new System.Drawing.Point(540, 102);
-        this.dtpNgayDangKy.Size = new System.Drawing.Size(140, 28);
+        this.dtpNgayDangKy.Location = new System.Drawing.Point(545, 102);
+        this.dtpNgayDangKy.Size = new System.Drawing.Size(135, 28);
         this.dtpNgayDangKy.Format = System.Windows.Forms.DateTimePickerFormat.Short;
 
         this.lblHinhThuc.Text = "Hình thức đóng:";
         this.lblHinhThuc.Location = new System.Drawing.Point(15, 142);
         this.lblHinhThuc.AutoSize = true;
         this.radDongMotLan.Text = "Đóng 1 lần";
-        this.radDongMotLan.Location = new System.Drawing.Point(140, 140);
+        this.radDongMotLan.Location = new System.Drawing.Point(170, 140);
         this.radDongMotLan.AutoSize = true;
         this.radDongNhieuDot.Text = "Đóng nhiều đợt (đợt 1 đóng 50%)";
-        this.radDongNhieuDot.Location = new System.Drawing.Point(290, 140);
+        this.radDongNhieuDot.Location = new System.Drawing.Point(310, 140);
         this.radDongNhieuDot.AutoSize = true;
 
         this.grpThongTin.Controls.Add(this.lblHocVien);
@@ -173,30 +173,30 @@ partial class DangKyLopHoc
         this.lblHocPhiGoc.Text = "Học phí gốc:";
         this.lblHocPhiGoc.Location = new System.Drawing.Point(15, 34);
         this.lblHocPhiGoc.AutoSize = true;
-        this.txtHocPhiGoc.Location = new System.Drawing.Point(160, 30);
-        this.txtHocPhiGoc.Size = new System.Drawing.Size(255, 28);
+        this.txtHocPhiGoc.Location = new System.Drawing.Point(180, 30);
+        this.txtHocPhiGoc.Size = new System.Drawing.Size(235, 28);
         this.txtHocPhiGoc.ReadOnly = true;
 
         this.lblSoTienGiam.Text = "Số tiền giảm:";
         this.lblSoTienGiam.Location = new System.Drawing.Point(15, 70);
         this.lblSoTienGiam.AutoSize = true;
-        this.txtSoTienGiam.Location = new System.Drawing.Point(160, 66);
-        this.txtSoTienGiam.Size = new System.Drawing.Size(255, 28);
+        this.txtSoTienGiam.Location = new System.Drawing.Point(180, 66);
+        this.txtSoTienGiam.Size = new System.Drawing.Size(235, 28);
         this.txtSoTienGiam.ReadOnly = true;
 
         this.lblPhaiDong.Text = "Học phí phải đóng:";
         this.lblPhaiDong.Location = new System.Drawing.Point(15, 106);
         this.lblPhaiDong.AutoSize = true;
-        this.txtPhaiDong.Location = new System.Drawing.Point(160, 102);
-        this.txtPhaiDong.Size = new System.Drawing.Size(255, 28);
+        this.txtPhaiDong.Location = new System.Drawing.Point(180, 102);
+        this.txtPhaiDong.Size = new System.Drawing.Size(235, 28);
         this.txtPhaiDong.ReadOnly = true;
         this.txtPhaiDong.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 
         this.lblDot1.Text = "Số tiền đợt 1:";
         this.lblDot1.Location = new System.Drawing.Point(15, 142);
         this.lblDot1.AutoSize = true;
-        this.txtDot1.Location = new System.Drawing.Point(160, 138);
-        this.txtDot1.Size = new System.Drawing.Size(255, 28);
+        this.txtDot1.Location = new System.Drawing.Point(180, 138);
+        this.txtDot1.Size = new System.Drawing.Size(235, 28);
         this.txtDot1.ReadOnly = true;
 
         this.grpHocPhi.Controls.Add(this.lblHocPhiGoc);
@@ -215,10 +215,10 @@ partial class DangKyLopHoc
 
         this.btnHuyDangKy.Text = "Hủy đăng ký";
         this.btnHuyDangKy.Location = new System.Drawing.Point(155, 205);
-        this.btnHuyDangKy.Size = new System.Drawing.Size(120, 35);
+        this.btnHuyDangKy.Size = new System.Drawing.Size(135, 35);
 
         this.btnLamMoi.Text = "Làm mới";
-        this.btnLamMoi.Location = new System.Drawing.Point(285, 205);
+        this.btnLamMoi.Location = new System.Drawing.Point(300, 205);
         this.btnLamMoi.Size = new System.Drawing.Size(110, 35);
 
         this.lblTimKiem.Text = "Tìm học viên:";
