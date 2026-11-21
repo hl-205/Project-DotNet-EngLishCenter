@@ -7,14 +7,24 @@ namespace TTTA;
 
 public partial class DangKyLopHoc : Form
 {
+    private double hocPhiGoc = 0;
+    private double soTienGiam = 0;
+    private double phaiDong = 0;
+    
     public DangKyLopHoc()
     {
         InitializeComponent();
         NapDanhMucComboBox();
         TaiDanhSachDangKy();
+        TinhHocPhi();
 
         btnLamMoi.Click += btnLamMoi_Click;
         btnDong.Click += btnDong_Click;
+        
+        btnLuu.Click += btnLuu_Click;
+        cboLopHoc.SelectedIndexChanged += ThayDoiThongTinHocPhi;
+        cboUuDai.SelectedIndexChanged += ThayDoiThongTinHocPhi;
+        radDongNhieuDot.CheckedChanged += ThayDoiThongTinHocPhi;
     }
     
     //lay ds hoc vien, lop hoc chua ket thuc va uu dai dang ap dung
@@ -128,6 +138,131 @@ public partial class DangKyLopHoc : Form
         lblTong.Text = $"Tổng: {dem} lượt đăng ký";
     }
 
+        //tinh hoc phi theo khoa hoc cua lop va muc giam cua uu dai
+    private void TinhHocPhi()
+    {
+        if (cboLopHoc.SelectedValue == null || cboUuDai.SelectedValue == null) return;
+
+        int maLop = Convert.ToInt32(cboLopHoc.SelectedValue);
+        int maUuDai = Convert.ToInt32(cboUuDai.SelectedValue);
+        double phanTram = 0;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            string sqlHocPhi = @"
+                SELECT kh.HocPhiGoc FROM LopHoc lh
+                JOIN KhoaHoc kh ON lh.MaKhoaHoc = kh.MaKhoaHoc
+                WHERE lh.MaLop = @maLop";
+            using (var cmd = new SqliteCommand(sqlHocPhi, conn))
+            {
+                cmd.Parameters.AddWithValue("@maLop", maLop);
+                hocPhiGoc = Convert.ToDouble(cmd.ExecuteScalar());
+            }
+
+            using (var cmd = new SqliteCommand("SELECT PhanTramGiam FROM ChinhSachUuDai WHERE MaUuDai = @ma", conn))
+            {
+                cmd.Parameters.AddWithValue("@ma", maUuDai);
+                phanTram = Convert.ToDouble(cmd.ExecuteScalar());
+            }
+        }
+
+        soTienGiam = hocPhiGoc * phanTram / 100;
+        phaiDong = hocPhiGoc - soTienGiam;
+
+        txtHocPhiGoc.Text = hocPhiGoc.ToString("N0") + " đ";
+        txtSoTienGiam.Text = soTienGiam.ToString("N0") + " đ";
+        txtPhaiDong.Text = phaiDong.ToString("N0") + " đ";
+
+        if (radDongNhieuDot.Checked)
+            txtDot1.Text = (phaiDong / 2).ToString("N0") + " đ";
+        else
+            txtDot1.Text = "Không chia đợt";
+    }
+
+    //doi lop, doi uu dai hoac doi hinh thuc dong thi tinh lai
+    private void ThayDoiThongTinHocPhi(object sender, EventArgs e)
+    {
+        TinhHocPhi();
+    }
+
+    //luu dang ky moi (kiem tra trung dang ky va si so lop)
+    private void btnLuu_Click(object sender, EventArgs e)
+    {
+        if (cboHocVien.SelectedValue == null || cboLopHoc.SelectedValue == null || cboUuDai.SelectedValue == null)
+        {
+            MessageBox.Show("Vui lòng chọn đầy đủ học viên, lớp học và ưu đãi!", "Thông báo");
+            return;
+        }
+
+        int maHV = Convert.ToInt32(cboHocVien.SelectedValue);
+        int maLop = Convert.ToInt32(cboLopHoc.SelectedValue);
+        int maUuDai = Convert.ToInt32(cboUuDai.SelectedValue);
+        TinhHocPhi();
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            string sqlTrung = "SELECT COUNT(*) FROM DangKyHoc WHERE MaHV = @maHV AND MaLop = @maLop";
+            using (var cmd = new SqliteCommand(sqlTrung, conn))
+            {
+                cmd.Parameters.AddWithValue("@maHV", maHV);
+                cmd.Parameters.AddWithValue("@maLop", maLop);
+                long daCo = (long)cmd.ExecuteScalar();
+                if (daCo > 0)
+                {
+                    MessageBox.Show("Học viên này đã đăng ký lớp học này rồi!", "Thông báo");
+                    return;
+                }
+            }
+
+            string sqlSiSo = @"
+                SELECT lh.SiSoToiDa, (SELECT COUNT(*) FROM DangKyHoc WHERE MaLop = lh.MaLop) AS DaDangKy
+                FROM LopHoc lh WHERE lh.MaLop = @maLop";
+            using (var cmd = new SqliteCommand(sqlSiSo, conn))
+            {
+                cmd.Parameters.AddWithValue("@maLop", maLop);
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        int siSoToiDa = Convert.ToInt32(reader["SiSoToiDa"]);
+                        int daDangKy = Convert.ToInt32(reader["DaDangKy"]);
+                        if (daDangKy >= siSoToiDa)
+                        {
+                            MessageBox.Show("Lớp học đã đủ sĩ số, không thể đăng ký thêm!", "Thông báo");
+                            return;
+                        }
+                    }
+                }
+            }
+
+            string sqlInsert = @"
+                INSERT INTO DangKyHoc (MaHV, MaLop, NgayDangKy, MaUuDai, TongHocPhi, SoTienGiam, HocPhiPhaiDong, DaDong, ConNo, TrangThaiDong)
+                VALUES (@maHV, @maLop, @ngay, @maUuDai, @tong, @giam, @phaiDong, 0, @conNo, @trangThai)";
+
+            using (var cmd = new SqliteCommand(sqlInsert, conn))
+            {
+                cmd.Parameters.AddWithValue("@maHV", maHV);
+                cmd.Parameters.AddWithValue("@maLop", maLop);
+                cmd.Parameters.AddWithValue("@ngay", dtpNgayDangKy.Value.ToString("yyyy-MM-dd"));
+                cmd.Parameters.AddWithValue("@maUuDai", maUuDai);
+                cmd.Parameters.AddWithValue("@tong", hocPhiGoc);
+                cmd.Parameters.AddWithValue("@giam", soTienGiam);
+                cmd.Parameters.AddWithValue("@phaiDong", phaiDong);
+                cmd.Parameters.AddWithValue("@conNo", phaiDong);
+                cmd.Parameters.AddWithValue("@trangThai", radDongMotLan.Checked ? "Dong 1 lan" : "Dong nhieu dot");
+
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        TaiDanhSachDangKy();
+        MessageBox.Show("Đăng ký lớp học thành công!", "Thông báo");
+    }
+    
     //refresh lai cac o chon
     private void btnLamMoi_Click(object sender, EventArgs e)
     {
@@ -138,6 +273,7 @@ public partial class DangKyLopHoc : Form
         radDongMotLan.Checked = true;
         dtpNgayDangKy.Value = DateTime.Now;
         TaiDanhSachDangKy();
+        TinhHocPhi();
     }
 
     private void btnDong_Click(object sender, EventArgs e)
