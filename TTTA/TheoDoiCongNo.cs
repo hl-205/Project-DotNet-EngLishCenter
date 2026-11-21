@@ -90,16 +90,21 @@ namespace TTTA;
 
                 //loc theo lop hoc
                 if (cboLopHoc.SelectedIndex > 0)
-                    sql += $" AND lh.TenLop = '{cboLopHoc.Text}'";
-
+                    sql += " AND lh.TenLop = @tenLop";
+                
                 //tim theo ten hoc hoac adt
                 if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
                 {
-                    string tuKhoa = txtTimKiem.Text.Trim();
-                    sql += $" AND (hv.HoTenHV LIKE '%{tuKhoa}%' OR hv.SoDienThoai LIKE '%{tuKhoa}%')";
+                    sql += " AND (hv.HoTenHV LIKE @tuKhoa OR hv.SoDienThoai LIKE @tuKhoa)";
                 }
 
-                using (var cmd = new SqliteCommand(sql, conn))
+                using var cmd = new SqliteCommand(sql, conn);
+                
+                if (cboLopHoc.SelectedIndex > 0)
+                    cmd.Parameters.AddWithValue("@tenLop", cboLopHoc.Text);
+                if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                    cmd.Parameters.AddWithValue("@tuKhoa", "%" + txtTimKiem.Text.Trim() + "%");
+                
                 using (var reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())

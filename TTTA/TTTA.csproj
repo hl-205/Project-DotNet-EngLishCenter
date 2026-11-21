@@ -43,6 +43,9 @@
       <Compile Update="QuanLiDanhMucKhoaHoc.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="DangKyLopHoc.cs">
+        <SubType>Form</SubType>
+      </Compile>
     </ItemGroup>
 
 </Project>

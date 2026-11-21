@@ -49,13 +49,14 @@ public partial class ChinhSachUuDai : Form
         dt.Columns.Add("Tên chương trình ưu đãi");
         dt.Columns.Add("Mức giảm (%)");
         dt.Columns.Add("Ghi chú / Điều kiện");
+        dt.Columns.Add("Trạng thái");
 
         int tong = 0;
 
         using (var conn = DatabaseHelper.GetConnection())
         {
             conn.Open();
-            string sql = "SELECT MaUuDai, TenUuDai, PhanTramGiam, GhiChu FROM ChinhSachUuDai WHERE 1=1";
+            string sql = "SELECT MaUuDai, TenUuDai, PhanTramGiam, GhiChu, TrangThai FROM ChinhSachUuDai WHERE 1=1";
 
             if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
             {
@@ -78,7 +79,8 @@ public partial class ChinhSachUuDai : Form
                             "UD-" + reader["MaUuDai"].ToString(),
                             reader["TenUuDai"].ToString(),
                             reader["PhanTramGiam"].ToString(),
-                            reader["GhiChu"].ToString()
+                            reader["GhiChu"].ToString(),
+                            Convert.ToInt32(reader["TrangThai"]) == 1 ? "Đang áp dụng" : "Ngừng áp dụng"
                         );
                     }
                 }
@@ -107,6 +109,7 @@ public partial class ChinhSachUuDai : Form
         }
 
         txtDieuKien.Text = row.Cells["Ghi chú / Điều kiện"].Value?.ToString() ?? "";
+        chkDangApDung.Checked = row.Cells["Trạng thái"].Value?.ToString() == "Đang áp dụng";
     }
     
     //them uu dai moi
@@ -126,14 +129,15 @@ public partial class ChinhSachUuDai : Form
         {
             conn.Open();
             string sql = @"
-                INSERT INTO ChinhSachUuDai (TenUuDai, PhanTramGiam, GhiChu)
-                VALUES (@ten, @phanTram, @ghiChu)";
+                INSERT INTO ChinhSachUuDai (TenUuDai, PhanTramGiam, GhiChu, TrangThai)
+                VALUES (@ten, @phanTram, @ghiChu, @trangThai)";
 
             using (var cmd = new SqliteCommand(sql, conn))
             {
                 cmd.Parameters.AddWithValue("@ten", txtTenUuDai.Text.Trim());
                 cmd.Parameters.AddWithValue("@phanTram", (double)numPhanTramGiam.Value);
                 cmd.Parameters.AddWithValue("@ghiChu", ghiChu);
+                cmd.Parameters.AddWithValue("@trangThai", chkDangApDung.Checked ? 1 : 0);
 
                 cmd.ExecuteNonQuery();
             }
@@ -167,7 +171,7 @@ public partial class ChinhSachUuDai : Form
             conn.Open();
             string sql = @"
                 UPDATE ChinhSachUuDai
-                SET TenUuDai = @ten, PhanTramGiam = @phanTram, GhiChu = @ghiChu
+                SET TenUuDai = @ten, PhanTramGiam = @phanTram, GhiChu = @ghiChu, TrangThai = @trangThai
                 WHERE MaUuDai = @ma";
 
             using (var cmd = new SqliteCommand(sql, conn))
@@ -175,6 +179,7 @@ public partial class ChinhSachUuDai : Form
                 cmd.Parameters.AddWithValue("@ten", txtTenUuDai.Text.Trim());
                 cmd.Parameters.AddWithValue("@phanTram", (double)numPhanTramGiam.Value);
                 cmd.Parameters.AddWithValue("@ghiChu", ghiChu);
+                cmd.Parameters.AddWithValue("@trangThai", chkDangApDung.Checked ? 1 : 0);
                 cmd.Parameters.AddWithValue("@ma", maUuDaiDangChon);
 
                 cmd.ExecuteNonQuery();
@@ -266,11 +271,11 @@ public partial class ChinhSachUuDai : Form
             if (sfd.ShowDialog() == DialogResult.OK)
             {
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("Mã ưu đãi,Tên chương trình ưu đãi,Mức giảm (%),Ghi chú / Điều kiện");
+                sb.AppendLine("Mã ưu đãi,Tên chương trình ưu đãi,Mức giảm (%),Ghi chú / Điều kiện, Trạng thái");
 
                 foreach (DataGridViewRow row in dgvUuDai.Rows)
                 {
-                    string dong = $"\"{row.Cells[0].Value}\",\"{row.Cells[1].Value}\",\"{row.Cells[2].Value}\",\"{row.Cells[3].Value}\"";
+                    string dong = $"\"{row.Cells[0].Value}\",\"{row.Cells[1].Value}\",\"{row.Cells[2].Value}\",\"{row.Cells[3].Value}\",\"{row.Cells[4].Value}\"";;
                     sb.AppendLine(dong);
                 }
 
