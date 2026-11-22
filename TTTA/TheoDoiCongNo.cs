@@ -167,7 +167,12 @@ namespace TTTA;
                 return;
             }
             
-            MessageBox.Show($"Chuyển học viên {tenHV} (Còn nợ: {conNo} đ) sang màn hình Lập phiếu thu học phí", "Lập phiếu thu");
+            int maDK = Convert.ToInt32(dgvDanhSachCongNo.CurrentRow.Cells["Mã ĐK"].Value.ToString().Replace("DK-", ""));
+            using (var frm = new ThuHocPhi(maDK))
+            {
+                frm.ShowDialog(this);
+            }
+            TaiDanhSachCongNo();
         }
 
         //btn in thong bao nhac no, xuat ra file .csv

@@ -2,6 +2,8 @@
 using System.Data;
 using System.Windows.Forms;
 using Microsoft.Data.Sqlite;
+using System.IO;
+using System.Text;
 
 namespace TTTA;
 
@@ -10,6 +12,7 @@ public partial class DangKyLopHoc : Form
     private double hocPhiGoc = 0;
     private double soTienGiam = 0;
     private double phaiDong = 0;
+    private int maDKDangChon = 0;
     
     public DangKyLopHoc()
     {
@@ -20,6 +23,14 @@ public partial class DangKyLopHoc : Form
 
         btnLamMoi.Click += btnLamMoi_Click;
         btnDong.Click += btnDong_Click;
+        
+        btnHuyDangKy.Click += btnHuyDangKy_Click;
+        dgvDangKy.CellClick += dgvDangKy_CellClick;
+        
+        btnTim.Click += btnTim_Click;
+        btnXuatExcel.Click += btnXuatExcel_Click;
+        
+        btnChuyenThuTien.Click += btnChuyenThuTien_Click;
         
         btnLuu.Click += btnLuu_Click;
         cboLopHoc.SelectedIndexChanged += ThayDoiThongTinHocPhi;
@@ -110,9 +121,15 @@ public partial class DangKyLopHoc : Form
                 FROM DangKyHoc dk
                 JOIN HocVien hv ON dk.MaHV = hv.MaHV
                 JOIN LopHoc lh ON dk.MaLop = lh.MaLop
-                ORDER BY dk.MaDangKy DESC";
+                WHERE 1=1";
 
-            using (var cmd = new SqliteCommand(sql, conn))
+            if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                sql += " AND (hv.HoTenHV LIKE @tuKhoa OR hv.SoDienThoai LIKE @tuKhoa)";
+            sql += " ORDER BY dk.MaDangKy DESC";
+
+            using var cmd = new SqliteCommand(sql, conn);
+            if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                cmd.Parameters.AddWithValue("@tuKhoa", "%" + txtTimKiem.Text.Trim() + "%");
             using (var reader = cmd.ExecuteReader())
             {
                 while (reader.Read())
@@ -263,15 +280,124 @@ public partial class DangKyLopHoc : Form
         MessageBox.Show("Đăng ký lớp học thành công!", "Thông báo");
     }
     
+    //chon 1 dong duoi bang de huy dang ky
+    private void dgvDangKy_CellClick(object sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0) return;
+
+        DataGridViewRow row = dgvDangKy.Rows[e.RowIndex];
+        string maDK = row.Cells["Mã ĐK"].Value.ToString().Replace("DK-", "");
+        maDKDangChon = Convert.ToInt32(maDK);
+    }
+
+    //chi cho huy khi hoc vien chua dong tien
+    private void btnHuyDangKy_Click(object sender, EventArgs e)
+    {
+        if (maDKDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn đăng ký cần hủy dưới bảng!", "Thông báo");
+            return;
+        }
+
+        DialogResult hoi = MessageBox.Show("Bạn có chắc chắn muốn hủy đăng ký này?", "Xác nhận hủy",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (hoi != DialogResult.Yes) return;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            using (var cmd = new SqliteCommand("SELECT DaDong FROM DangKyHoc WHERE MaDangKy = @ma", conn))
+            {
+                cmd.Parameters.AddWithValue("@ma", maDKDangChon);
+                double daDong = Convert.ToDouble(cmd.ExecuteScalar());
+                if (daDong > 0)
+                {
+                    MessageBox.Show("Học viên đã đóng tiền cho đăng ký này, không thể hủy!", "Thông báo");
+                    return;
+                }
+            }
+
+            using (var cmd = new SqliteCommand("DELETE FROM DangKyHoc WHERE MaDangKy = @ma", conn))
+            {
+                cmd.Parameters.AddWithValue("@ma", maDKDangChon);
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        maDKDangChon = 0;
+        TaiDanhSachDangKy();
+        MessageBox.Show("Đã hủy đăng ký thành công!", "Thông báo");
+    }
+    
+    private void btnTim_Click(object sender, EventArgs e)
+    {
+        TaiDanhSachDangKy();
+    }
+
+    //xuat ds dang ky tren bang ra file csv
+    private void btnXuatExcel_Click(object sender, EventArgs e)
+    {
+        if (dgvDangKy.Rows.Count == 0)
+        {
+            MessageBox.Show("Không có dữ liệu để xuất!", "Thông báo");
+            return;
+        }
+
+        using (SaveFileDialog sfd = new SaveFileDialog())
+        {
+            sfd.Filter = "Excel CSV (*.csv)|*.csv";
+            sfd.FileName = "DanhSachDangKyHoc.csv";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine("Mã ĐK,Học viên,Lớp học,Học phí gốc,Miễn giảm,Phải nộp,Đã đóng,Còn nợ,Hình thức,Ngày ĐK");
+
+                foreach (DataGridViewRow row in dgvDangKy.Rows)
+                {
+                    string dong = "";
+                    for (int i = 0; i < dgvDangKy.Columns.Count; i++)
+                    {
+                        dong += $"\"{row.Cells[i].Value}\"";
+                        if (i < dgvDangKy.Columns.Count - 1) dong += ",";
+                    }
+                    sb.AppendLine(dong);
+                }
+
+                File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
+                MessageBox.Show("Xuất file thành công!", "Thông báo");
+            }
+        }
+    }
+    
+    //mo form thu hoc phi voi dang ky dang chon
+    private void btnChuyenThuTien_Click(object sender, EventArgs e)
+    {
+        if (maDKDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn đăng ký cần thu tiền dưới bảng!", "Thông báo");
+            return;
+        }
+
+        using (var frm = new ThuHocPhi(maDKDangChon))
+        {
+            frm.ShowDialog(this);
+        }
+        TaiDanhSachDangKy();
+    }
+    
     //refresh lai cac o chon
     private void btnLamMoi_Click(object sender, EventArgs e)
     {
         if (cboHocVien.Items.Count > 0) cboHocVien.SelectedIndex = 0;
         if (cboLopHoc.Items.Count > 0) cboLopHoc.SelectedIndex = 0;
         if (cboUuDai.Items.Count > 0) cboUuDai.SelectedIndex = 0;
-
+        
         radDongMotLan.Checked = true;
         dtpNgayDangKy.Value = DateTime.Now;
+        txtTimKiem.Clear();
+        maDKDangChon = 0;
         TaiDanhSachDangKy();
         TinhHocPhi();
     }
