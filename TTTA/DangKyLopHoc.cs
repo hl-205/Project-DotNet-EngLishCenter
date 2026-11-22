@@ -2,6 +2,8 @@
 using System.Data;
 using System.Windows.Forms;
 using Microsoft.Data.Sqlite;
+using System.IO;
+using System.Text;
 
 namespace TTTA;
 
@@ -24,6 +26,9 @@ public partial class DangKyLopHoc : Form
         
         btnHuyDangKy.Click += btnHuyDangKy_Click;
         dgvDangKy.CellClick += dgvDangKy_CellClick;
+        
+        btnTim.Click += btnTim_Click;
+        btnXuatExcel.Click += btnXuatExcel_Click;
         
         btnLuu.Click += btnLuu_Click;
         cboLopHoc.SelectedIndexChanged += ThayDoiThongTinHocPhi;
@@ -114,9 +119,15 @@ public partial class DangKyLopHoc : Form
                 FROM DangKyHoc dk
                 JOIN HocVien hv ON dk.MaHV = hv.MaHV
                 JOIN LopHoc lh ON dk.MaLop = lh.MaLop
-                ORDER BY dk.MaDangKy DESC";
+                WHERE 1=1";
 
-            using (var cmd = new SqliteCommand(sql, conn))
+            if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                sql += " AND (hv.HoTenHV LIKE @tuKhoa OR hv.SoDienThoai LIKE @tuKhoa)";
+            sql += " ORDER BY dk.MaDangKy DESC";
+
+            using var cmd = new SqliteCommand(sql, conn);
+            if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                cmd.Parameters.AddWithValue("@tuKhoa", "%" + txtTimKiem.Text.Trim() + "%");
             using (var reader = cmd.ExecuteReader())
             {
                 while (reader.Read())
@@ -317,15 +328,57 @@ public partial class DangKyLopHoc : Form
         MessageBox.Show("Đã hủy đăng ký thành công!", "Thông báo");
     }
     
+    private void btnTim_Click(object sender, EventArgs e)
+    {
+        TaiDanhSachDangKy();
+    }
+
+    //xuat ds dang ky tren bang ra file csv
+    private void btnXuatExcel_Click(object sender, EventArgs e)
+    {
+        if (dgvDangKy.Rows.Count == 0)
+        {
+            MessageBox.Show("Không có dữ liệu để xuất!", "Thông báo");
+            return;
+        }
+
+        using (SaveFileDialog sfd = new SaveFileDialog())
+        {
+            sfd.Filter = "Excel CSV (*.csv)|*.csv";
+            sfd.FileName = "DanhSachDangKyHoc.csv";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine("Mã ĐK,Học viên,Lớp học,Học phí gốc,Miễn giảm,Phải nộp,Đã đóng,Còn nợ,Hình thức,Ngày ĐK");
+
+                foreach (DataGridViewRow row in dgvDangKy.Rows)
+                {
+                    string dong = "";
+                    for (int i = 0; i < dgvDangKy.Columns.Count; i++)
+                    {
+                        dong += $"\"{row.Cells[i].Value}\"";
+                        if (i < dgvDangKy.Columns.Count - 1) dong += ",";
+                    }
+                    sb.AppendLine(dong);
+                }
+
+                File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
+                MessageBox.Show("Xuất file thành công!", "Thông báo");
+            }
+        }
+    }
+    
     //refresh lai cac o chon
     private void btnLamMoi_Click(object sender, EventArgs e)
     {
         if (cboHocVien.Items.Count > 0) cboHocVien.SelectedIndex = 0;
         if (cboLopHoc.Items.Count > 0) cboLopHoc.SelectedIndex = 0;
         if (cboUuDai.Items.Count > 0) cboUuDai.SelectedIndex = 0;
-
+        
         radDongMotLan.Checked = true;
         dtpNgayDangKy.Value = DateTime.Now;
+        txtTimKiem.Clear();
         maDKDangChon = 0;
         TaiDanhSachDangKy();
         TinhHocPhi();
