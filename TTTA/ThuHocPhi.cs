@@ -21,6 +21,8 @@ public partial class ThuHocPhi : Form
         btnXacNhan.Click += btnXacNhan_Click;
         btnLamMoi.Click += btnLamMoi_Click;
         btnDong.Click += btnDong_Click;
+        
+        this.Shown += ThuHocPhi_Shown;
     }
     
     //mo tu form cong no hoac form dang ky thi chon san ho so
@@ -98,6 +100,32 @@ public partial class ThuHocPhi : Form
 
         dgvHoSo.DataSource = dt;
         lblTongNo.Text = $"Còn {dem} hồ sơ nợ, tổng nợ: {tongNo:N0} đ";
+        ToSangDongDangChon();
+    }
+    
+    //tro lai dung dong cua ho so dang xem
+    private void ToSangDongDangChon()
+    {
+        if (maDKDangChon == 0)
+        {
+            dgvHoSo.ClearSelection();
+            return;
+        }
+
+        foreach (DataGridViewRow row in dgvHoSo.Rows)
+        {
+            if (row.Cells["Mã ĐK"].Value.ToString() == "DK-" + maDKDangChon)
+            {
+                dgvHoSo.CurrentCell = row.Cells[0];
+                return;
+            }
+        }
+        dgvHoSo.ClearSelection();
+    }
+
+    private void ThuHocPhi_Shown(object sender, EventArgs e)
+    {
+        ToSangDongDangChon();
     }
 
     //lay thong tin ho so dang chon len cac o ben duoi
