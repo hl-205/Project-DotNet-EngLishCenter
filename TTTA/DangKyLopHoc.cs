@@ -30,6 +30,8 @@ public partial class DangKyLopHoc : Form
         btnTim.Click += btnTim_Click;
         btnXuatExcel.Click += btnXuatExcel_Click;
         
+        btnChuyenThuTien.Click += btnChuyenThuTien_Click;
+        
         btnLuu.Click += btnLuu_Click;
         cboLopHoc.SelectedIndexChanged += ThayDoiThongTinHocPhi;
         cboUuDai.SelectedIndexChanged += ThayDoiThongTinHocPhi;
@@ -367,6 +369,22 @@ public partial class DangKyLopHoc : Form
                 MessageBox.Show("Xuất file thành công!", "Thông báo");
             }
         }
+    }
+    
+    //mo form thu hoc phi voi dang ky dang chon
+    private void btnChuyenThuTien_Click(object sender, EventArgs e)
+    {
+        if (maDKDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn đăng ký cần thu tiền dưới bảng!", "Thông báo");
+            return;
+        }
+
+        using (var frm = new ThuHocPhi(maDKDangChon))
+        {
+            frm.ShowDialog(this);
+        }
+        TaiDanhSachDangKy();
     }
     
     //refresh lai cac o chon

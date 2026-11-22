@@ -44,6 +44,8 @@ partial class DangKyLopHoc
     private System.Windows.Forms.DataGridView dgvDangKy;
     private System.Windows.Forms.Button btnXuatExcel;
     private System.Windows.Forms.Button btnDong;
+    
+    private System.Windows.Forms.Button btnChuyenThuTien;
 
     /// <summary>
     /// Clean up any resources being used.
@@ -107,6 +109,7 @@ partial class DangKyLopHoc
 
         this.dgvDangKy = new System.Windows.Forms.DataGridView();
         this.btnXuatExcel = new System.Windows.Forms.Button();
+        this.btnChuyenThuTien = new System.Windows.Forms.Button();
         this.btnDong = new System.Windows.Forms.Button();
 
         //khung chon hoc vien, lop hoc, uu dai
@@ -253,6 +256,12 @@ partial class DangKyLopHoc
         this.btnXuatExcel.Size = new System.Drawing.Size(140, 38);
         this.btnXuatExcel.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
 
+        
+        this.btnChuyenThuTien.Text = "Chuyển sang thu tiền";
+        this.btnChuyenThuTien.Location = new System.Drawing.Point(165, 585);
+        this.btnChuyenThuTien.Size = new System.Drawing.Size(200, 38);
+        this.btnChuyenThuTien.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+        
         this.btnDong.Text = "Đóng cửa sổ";
         this.btnDong.Location = new System.Drawing.Point(1025, 585);
         this.btnDong.Size = new System.Drawing.Size(140, 38);
@@ -269,6 +278,7 @@ partial class DangKyLopHoc
         this.Controls.Add(this.lblTong);
         this.Controls.Add(this.dgvDangKy);
         this.Controls.Add(this.btnXuatExcel);
+        this.Controls.Add(this.btnChuyenThuTien);
         this.Controls.Add(this.btnDong);
     }
 
