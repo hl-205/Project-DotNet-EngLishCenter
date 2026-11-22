@@ -10,6 +10,7 @@ public partial class DangKyLopHoc : Form
     private double hocPhiGoc = 0;
     private double soTienGiam = 0;
     private double phaiDong = 0;
+    private int maDKDangChon = 0;
     
     public DangKyLopHoc()
     {
@@ -20,6 +21,9 @@ public partial class DangKyLopHoc : Form
 
         btnLamMoi.Click += btnLamMoi_Click;
         btnDong.Click += btnDong_Click;
+        
+        btnHuyDangKy.Click += btnHuyDangKy_Click;
+        dgvDangKy.CellClick += dgvDangKy_CellClick;
         
         btnLuu.Click += btnLuu_Click;
         cboLopHoc.SelectedIndexChanged += ThayDoiThongTinHocPhi;
@@ -263,6 +267,56 @@ public partial class DangKyLopHoc : Form
         MessageBox.Show("Đăng ký lớp học thành công!", "Thông báo");
     }
     
+    //chon 1 dong duoi bang de huy dang ky
+    private void dgvDangKy_CellClick(object sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0) return;
+
+        DataGridViewRow row = dgvDangKy.Rows[e.RowIndex];
+        string maDK = row.Cells["Mã ĐK"].Value.ToString().Replace("DK-", "");
+        maDKDangChon = Convert.ToInt32(maDK);
+    }
+
+    //chi cho huy khi hoc vien chua dong tien
+    private void btnHuyDangKy_Click(object sender, EventArgs e)
+    {
+        if (maDKDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn đăng ký cần hủy dưới bảng!", "Thông báo");
+            return;
+        }
+
+        DialogResult hoi = MessageBox.Show("Bạn có chắc chắn muốn hủy đăng ký này?", "Xác nhận hủy",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (hoi != DialogResult.Yes) return;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            using (var cmd = new SqliteCommand("SELECT DaDong FROM DangKyHoc WHERE MaDangKy = @ma", conn))
+            {
+                cmd.Parameters.AddWithValue("@ma", maDKDangChon);
+                double daDong = Convert.ToDouble(cmd.ExecuteScalar());
+                if (daDong > 0)
+                {
+                    MessageBox.Show("Học viên đã đóng tiền cho đăng ký này, không thể hủy!", "Thông báo");
+                    return;
+                }
+            }
+
+            using (var cmd = new SqliteCommand("DELETE FROM DangKyHoc WHERE MaDangKy = @ma", conn))
+            {
+                cmd.Parameters.AddWithValue("@ma", maDKDangChon);
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        maDKDangChon = 0;
+        TaiDanhSachDangKy();
+        MessageBox.Show("Đã hủy đăng ký thành công!", "Thông báo");
+    }
+    
     //refresh lai cac o chon
     private void btnLamMoi_Click(object sender, EventArgs e)
     {
@@ -272,6 +326,7 @@ public partial class DangKyLopHoc : Form
 
         radDongMotLan.Checked = true;
         dtpNgayDangKy.Value = DateTime.Now;
+        maDKDangChon = 0;
         TaiDanhSachDangKy();
         TinhHocPhi();
     }
