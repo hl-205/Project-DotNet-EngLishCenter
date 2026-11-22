@@ -123,6 +123,52 @@ public partial class ThuHocPhi : Form
                 }
             }
         }
+        TaiLichSuPhieuThu(maDK);
+    }
+    
+    //load cac phieu thu da lap cua ho so, dot tiep theo = so phieu + 1
+    private void TaiLichSuPhieuThu(int maDK)
+    {
+        DataTable dt = new DataTable();
+        dt.Columns.Add("Mã PT");
+        dt.Columns.Add("Đợt");
+        dt.Columns.Add("Ngày thu");
+        dt.Columns.Add("Số tiền");
+        dt.Columns.Add("Hình thức");
+        dt.Columns.Add("Người thu");
+        dt.Columns.Add("Ghi chú");
+
+        int soPhieu = 0;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            string sql = "SELECT * FROM PhieuThuHocPhi WHERE MaDangKy = @ma ORDER BY DotDong";
+
+            using (var cmd = new SqliteCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@ma", maDK);
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        soPhieu++;
+                        dt.Rows.Add(
+                            "PT-" + reader["MaPhieuThu"].ToString(),
+                            reader["DotDong"].ToString(),
+                            reader["NgayThu"].ToString(),
+                            Convert.ToDouble(reader["SoTienThu"]).ToString("N0"),
+                            reader["HinhThucThanhToan"].ToString(),
+                            reader["NguoiThu"].ToString(),
+                            reader["GhiChu"].ToString()
+                        );
+                    }
+                }
+            }
+        }
+
+        dgvLichSu.DataSource = dt;
+        txtDotDong.Text = (soPhieu + 1).ToString();
     }
 
     private void dgvHoSo_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -153,6 +199,7 @@ public partial class ThuHocPhi : Form
         numSoTien.Value = 0;
         cboHinhThuc.SelectedIndex = 0;
         dtpNgayThu.Value = DateTime.Now;
+        dgvLichSu.DataSource = null;
 
         TaiDanhSachHoSo();
     }
