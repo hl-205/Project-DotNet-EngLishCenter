@@ -23,6 +23,12 @@ public partial class ThuHocPhi : Form
         btnDong.Click += btnDong_Click;
     }
     
+    //mo tu form cong no hoac form dang ky thi chon san ho so
+    public ThuHocPhi(int maDangKy) : this()
+    {
+        HienThiHoSo(maDangKy);
+    }
+    
     private void KhoiTaoMacDinh()
     {
         cboHinhThuc.Items.Clear();
