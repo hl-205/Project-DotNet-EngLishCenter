@@ -18,6 +18,7 @@ public partial class ThuHocPhi : Form
 
         dgvHoSo.CellClick += dgvHoSo_CellClick;
         btnTim.Click += btnTim_Click;
+        btnXacNhan.Click += btnXacNhan_Click;
         btnLamMoi.Click += btnLamMoi_Click;
         btnDong.Click += btnDong_Click;
     }
@@ -183,6 +184,80 @@ public partial class ThuHocPhi : Form
     private void btnTim_Click(object sender, EventArgs e)
     {
         TaiDanhSachHoSo();
+    }
+    
+        //thanh toan gia lap: bam xac nhan la thu tien thanh cong
+    private void btnXacNhan_Click(object sender, EventArgs e)
+    {
+        if (maDKDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn hồ sơ cần thu tiền ở bảng phía trên!", "Thông báo");
+            return;
+        }
+
+        double soTien = Convert.ToDouble(numSoTien.Value);
+        if (soTien <= 0)
+        {
+            MessageBox.Show("Số tiền thu phải lớn hơn 0!", "Thông báo");
+            return;
+        }
+        if (soTien > conNoDangChon)
+        {
+            MessageBox.Show("Số tiền thu không được lớn hơn số tiền còn nợ!", "Thông báo");
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(txtNguoiThu.Text))
+        {
+            MessageBox.Show("Vui lòng nhập người thu!", "Thông báo");
+            return;
+        }
+
+        DialogResult hoi = MessageBox.Show($"Xác nhận thu {soTien:N0} đ của học viên {txtHocVien.Text}?", "Xác nhận thu tiền",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (hoi != DialogResult.Yes) return;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            string sqlPhieu = @"
+                INSERT INTO PhieuThuHocPhi (MaDangKy, DotDong, NgayThu, SoTienThu, HinhThucThanhToan, NguoiThu, GhiChu)
+                VALUES (@ma, @dot, @ngay, @soTien, @hinhThuc, @nguoiThu, @ghiChu)";
+            using (var cmd = new SqliteCommand(sqlPhieu, conn))
+            {
+                cmd.Parameters.AddWithValue("@ma", maDKDangChon);
+                cmd.Parameters.AddWithValue("@dot", Convert.ToInt32(txtDotDong.Text));
+                cmd.Parameters.AddWithValue("@ngay", dtpNgayThu.Value.ToString("yyyy-MM-dd"));
+                cmd.Parameters.AddWithValue("@soTien", soTien);
+                cmd.Parameters.AddWithValue("@hinhThuc", cboHinhThuc.Text);
+                cmd.Parameters.AddWithValue("@nguoiThu", txtNguoiThu.Text.Trim());
+                cmd.Parameters.AddWithValue("@ghiChu", txtGhiChu.Text.Trim());
+                cmd.ExecuteNonQuery();
+            }
+
+            //cong vao da dong, tru vao con no
+            string sqlCapNhat = "UPDATE DangKyHoc SET DaDong = DaDong + @soTien, ConNo = ConNo - @soTien WHERE MaDangKy = @ma";
+            using (var cmd = new SqliteCommand(sqlCapNhat, conn))
+            {
+                cmd.Parameters.AddWithValue("@soTien", soTien);
+                cmd.Parameters.AddWithValue("@ma", maDKDangChon);
+                cmd.ExecuteNonQuery();
+            }
+
+            //dong du thi chuyen sang hoan tat
+            string sqlHoanTat = "UPDATE DangKyHoc SET TrangThaiDong = 'Hoan tat' WHERE MaDangKy = @ma AND ConNo <= 0";
+            using (var cmd = new SqliteCommand(sqlHoanTat, conn))
+            {
+                cmd.Parameters.AddWithValue("@ma", maDKDangChon);
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        MessageBox.Show("Thanh toán thành công!", "Thông báo");
+
+        txtGhiChu.Clear();
+        TaiDanhSachHoSo();
+        HienThiHoSo(maDKDangChon);
     }
 
     //refresh lai cac o nhap
