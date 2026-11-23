@@ -18,6 +18,7 @@ public partial class NhapDiemKetQua : Form
         cboLopHoc.SelectedIndexChanged += cboLopHoc_SelectedIndexChanged;
         btnDong.Click += btnDong_Click;
         btnTinhDiem.Click += btnTinhDiem_Click;
+        btnLuuDiem.Click += btnLuuDiem_Click;
     }
 
     private void NapDanhSachLop()
@@ -180,6 +181,72 @@ public partial class NhapDiemKetQua : Form
 
         if (TinhDiemCaLop())
             MessageBox.Show("Đã tính xong điểm trung bình và xếp loại, nhớ bấm Lưu kết quả!", "Thông báo");
+    }
+    
+    //luu diem tung hoc vien, da co ket qua thi cap nhat, chua co thi them moi
+    private void btnLuuDiem_Click(object sender, EventArgs e)
+    {
+        if (dgvDiem.Rows.Count == 0)
+        {
+            MessageBox.Show("Lớp này chưa có học viên nào!", "Thông báo");
+            return;
+        }
+        if (!TinhDiemCaLop()) return;
+
+        int maLop = Convert.ToInt32(cboLopHoc.SelectedValue);
+        int soHV = 0;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            foreach (DataGridViewRow row in dgvDiem.Rows)
+            {
+                string dtb = Convert.ToString(row.Cells["ĐTB"].Value);
+                if (dtb == "") continue;
+
+                int maHV = Convert.ToInt32(row.Cells["Mã HV"].Value.ToString().Replace("HV-", ""));
+                double diemGK, diemCK;
+                DocDiem(Convert.ToString(row.Cells["Điểm GK"].Value), out diemGK);
+                DocDiem(Convert.ToString(row.Cells["Điểm CK"].Value), out diemCK);
+                double diemTB = Math.Round(diemGK * 0.4 + diemCK * 0.6, 1);
+
+                long daCo = 0;
+                using (var cmd = new SqliteCommand("SELECT COUNT(*) FROM KetQuaHocTap WHERE MaLop = @maLop AND MaHV = @maHV", conn))
+                {
+                    cmd.Parameters.AddWithValue("@maLop", maLop);
+                    cmd.Parameters.AddWithValue("@maHV", maHV);
+                    daCo = (long)cmd.ExecuteScalar();
+                }
+
+                string sql;
+                if (daCo > 0)
+                {
+                    sql = @"UPDATE KetQuaHocTap SET DiemGiuaKy = @gk, DiemCuoiKy = @ck, DiemTrungBinh = @tb, XepLoai = @xepLoai
+                            WHERE MaLop = @maLop AND MaHV = @maHV";
+                }
+                else
+                {
+                    sql = @"INSERT INTO KetQuaHocTap (MaLop, MaHV, DiemGiuaKy, DiemCuoiKy, DiemTrungBinh, XepLoai, DuDieuKienCapChungNhan, NgayCapChungNhan)
+                            VALUES (@maLop, @maHV, @gk, @ck, @tb, @xepLoai, 0, '')";
+                }
+
+                using (var cmd = new SqliteCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@maLop", maLop);
+                    cmd.Parameters.AddWithValue("@maHV", maHV);
+                    cmd.Parameters.AddWithValue("@gk", diemGK);
+                    cmd.Parameters.AddWithValue("@ck", diemCK);
+                    cmd.Parameters.AddWithValue("@tb", diemTB);
+                    cmd.Parameters.AddWithValue("@xepLoai", XepLoai(diemTB));
+                    cmd.ExecuteNonQuery();
+                }
+                soHV++;
+            }
+        }
+
+        TaiBangDiem();
+        MessageBox.Show($"Đã lưu kết quả học tập của {soHV} học viên!", "Thông báo");
     }
     
     private void btnDong_Click(object sender, EventArgs e)
