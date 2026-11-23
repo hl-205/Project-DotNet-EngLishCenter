@@ -237,6 +237,31 @@ public partial class XepLichHoc : Form
                     }
                 }
             }
+            
+            
+            //check giao vien phai dung chuyen mon voi khoa hoc
+            string sqlChuyenMon = @"
+                SELECT gv.HoTenGV, gv.ChuyenMon, kh.TenKhoaHoc FROM GiaoVien gv, LopHoc lh
+                JOIN KhoaHoc kh ON lh.MaKhoaHoc = kh.MaKhoaHoc
+                WHERE gv.MaGV = @gv AND lh.MaLop = @maLop";
+            using (var cmd = new SqliteCommand(sqlChuyenMon, conn))
+            {
+                cmd.Parameters.AddWithValue("@gv", maGV);
+                cmd.Parameters.AddWithValue("@maLop", maLopDangChon);
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        string chuyenMon = reader["ChuyenMon"].ToString();
+                        string tenKhoa = reader["TenKhoaHoc"].ToString();
+                        if (!tenKhoa.ToUpper().Contains(chuyenMon.ToUpper()))
+                        {
+                            dt.Rows.Add(txtTenLop.Text, thuHoc, caHoc,
+                                "Giáo viên " + reader["HoTenGV"] + " chuyên môn " + chuyenMon + ", không phù hợp khóa " + tenKhoa);
+                        }
+                    }
+                }
+            }
         }
 
         dgvXungDot.DataSource = dt;
