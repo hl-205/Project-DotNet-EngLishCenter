@@ -320,7 +320,7 @@ namespace TTTA
                 INSERT INTO KetQuaHocTap (MaLop, MaHV, DiemGiuaKy, DiemCuoiKy, DiemTrungBinh, XepLoai, DuDieuKienCapChungNhan, NgayCapChungNhan) VALUES
                 (1, 1, 7.5, 8.0, 7.8, 'Gioi', 1, '2026-08-25'),
                 (2, 2, 6.5, 7.0, 6.8, 'Kha', 0, ''),
-                (1, 3, 5.0, 4.5, 4.7, 'Yeu', 0, '');
+                (1, 3, 0, 0, 0, 'Cam thi', 0, '');
             ";
 
             using (var cmd = new SqliteCommand(sqlMau, conn))

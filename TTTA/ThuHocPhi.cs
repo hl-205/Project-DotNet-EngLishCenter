@@ -20,6 +20,7 @@ public partial class ThuHocPhi : Form
         btnTim.Click += btnTim_Click;
         btnXacNhan.Click += btnXacNhan_Click;
         btnLamMoi.Click += btnLamMoi_Click;
+        btnInBienLai.Click += btnInBienLai_Click;
         btnDong.Click += btnDong_Click;
         
         this.Shown += ThuHocPhi_Shown;
@@ -292,6 +293,22 @@ public partial class ThuHocPhi : Form
         txtGhiChu.Clear();
         TaiDanhSachHoSo();
         HienThiHoSo(maDKDangChon);
+    }
+    
+    //in bien lai cua phieu dang chon o bang lich su
+    private void btnInBienLai_Click(object sender, EventArgs e)
+    {
+        if (dgvLichSu.CurrentRow == null)
+        {
+            MessageBox.Show("Vui lòng chọn phiếu thu ở bảng lịch sử bên phải!", "Thông báo");
+            return;
+        }
+
+        string maPT = dgvLichSu.CurrentRow.Cells["Mã PT"].Value.ToString().Replace("PT-", "");
+        using (var frm = new BienLaiHocPhi(Convert.ToInt32(maPT)))
+        {
+            frm.ShowDialog(this);
+        }
     }
 
     //refresh lai cac o nhap

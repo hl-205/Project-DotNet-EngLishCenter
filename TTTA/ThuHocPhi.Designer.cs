@@ -36,6 +36,8 @@ partial class ThuHocPhi
 
     private System.Windows.Forms.Button btnXacNhan;
     private System.Windows.Forms.Button btnLamMoi;
+    
+    private System.Windows.Forms.Button btnInBienLai;
 
     private System.Windows.Forms.GroupBox grpLichSu;
     private System.Windows.Forms.DataGridView dgvLichSu;
@@ -97,6 +99,8 @@ partial class ThuHocPhi
 
         this.btnXacNhan = new System.Windows.Forms.Button();
         this.btnLamMoi = new System.Windows.Forms.Button();
+        
+        this.btnInBienLai = new System.Windows.Forms.Button();
 
         this.grpLichSu = new System.Windows.Forms.GroupBox();
         this.dgvLichSu = new System.Windows.Forms.DataGridView();
@@ -227,6 +231,10 @@ partial class ThuHocPhi
         this.btnLamMoi.Text = "Làm mới";
         this.btnLamMoi.Location = new System.Drawing.Point(215, 590);
         this.btnLamMoi.Size = new System.Drawing.Size(110, 38);
+        
+        this.btnInBienLai.Text = "In biên lai";
+        this.btnInBienLai.Location = new System.Drawing.Point(335, 590);
+        this.btnInBienLai.Size = new System.Drawing.Size(150, 38);
 
         //khung lich su cac lan dong cua ho so dang chon
         this.grpLichSu.Text = "Lịch sử phiếu thu của hồ sơ";
@@ -254,6 +262,7 @@ partial class ThuHocPhi
         this.Controls.Add(this.grpPhieuThu);
         this.Controls.Add(this.btnXacNhan);
         this.Controls.Add(this.btnLamMoi);
+        this.Controls.Add(this.btnInBienLai);
         this.Controls.Add(this.grpLichSu);
         this.Controls.Add(this.btnDong);
     }
