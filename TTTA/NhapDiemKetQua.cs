@@ -8,6 +8,8 @@ namespace TTTA;
 
 public partial class NhapDiemKetQua : Form
 {
+    private int soBuoiDaHoc = 0;
+    
     public NhapDiemKetQua()
     {
         InitializeComponent();
@@ -99,10 +101,17 @@ public partial class NhapDiemKetQua : Form
                     }
                 }
             }
+            
+            //so buoi lop da hoc = buoi lon nhat da diem danh
+            using (var cmd = new SqliteCommand("SELECT IFNULL(MAX(BuoiSo), 0) FROM DiemDanh WHERE MaLop = @maLop", conn))
+            {
+                cmd.Parameters.AddWithValue("@maLop", maLop);
+                soBuoiDaHoc = Convert.ToInt32(cmd.ExecuteScalar());
+            }
         }
 
         dgvDiem.DataSource = dt;
-        lblSoHV.Text = $"Lớp có {dt.Rows.Count} học viên";
+        lblSoHV.Text = $"Lớp có {dt.Rows.Count} học viên, đã học {soBuoiDaHoc} buổi";
     }
 
     //chi cho sua 2 cot diem, cac cot con lai chi xem
@@ -140,7 +149,7 @@ public partial class NhapDiemKetQua : Form
         return "Yeu";
     }
 
-    //tinh dtb tung dong, dong nao chua nhap du 2 diem thi bo qua
+    //tinh dtb tung dong, xet cam thi, dong nao chua nhap du 2 diem thi bo qua
     private bool TinhDiemCaLop()
     {
         dgvDiem.EndEdit();
@@ -150,18 +159,36 @@ public partial class NhapDiemKetQua : Form
             string gk = Convert.ToString(row.Cells["Điểm GK"].Value).Trim();
             string ck = Convert.ToString(row.Cells["Điểm CK"].Value).Trim();
 
+            int soBuoiVang = Convert.ToInt32(row.Cells["Số buổi vắng"].Value);
+
+            //vang qua nua so buoi da hoc thi cam thi, khong can nhap diem
+            if (soBuoiDaHoc > 0 && soBuoiVang * 2 > soBuoiDaHoc)
+            {
+                row.Cells["ĐTB"].Value = "0.0";
+                row.Cells["Xếp loại"].Value = "Cam thi";
+                continue;
+            }
+
+            double diemGK = -1, diemCK = -1;
+            if ((gk != "" && !DocDiem(gk, out diemGK)) || (ck != "" && !DocDiem(ck, out diemCK)))
+            {
+                MessageBox.Show("Điểm của học viên " + row.Cells["Họ tên"].Value + " không hợp lệ (phải là số từ 0 đến 10)!", "Thông báo");
+                return false;
+            }
+
+            //bi 0 diem giua ky hoac cuoi ky cung tinh la cam thi
+            if (diemGK == 0 || diemCK == 0)
+            {
+                row.Cells["ĐTB"].Value = "0.0";
+                row.Cells["Xếp loại"].Value = "Cam thi";
+                continue;
+            }
+
             if (gk == "" || ck == "")
             {
                 row.Cells["ĐTB"].Value = "";
                 row.Cells["Xếp loại"].Value = "";
                 continue;
-            }
-
-            double diemGK, diemCK;
-            if (!DocDiem(gk, out diemGK) || !DocDiem(ck, out diemCK))
-            {
-                MessageBox.Show("Điểm của học viên " + row.Cells["Họ tên"].Value + " không hợp lệ (phải là số từ 0 đến 10)!", "Thông báo");
-                return false;
             }
 
             double dtb = Math.Round(diemGK * 0.4 + diemCK * 0.6, 1);
@@ -206,10 +233,11 @@ public partial class NhapDiemKetQua : Form
                 if (dtb == "") continue;
 
                 int maHV = Convert.ToInt32(row.Cells["Mã HV"].Value.ToString().Replace("HV-", ""));
-                double diemGK, diemCK;
+                double diemGK, diemCK, diemTB;
                 DocDiem(Convert.ToString(row.Cells["Điểm GK"].Value), out diemGK);
                 DocDiem(Convert.ToString(row.Cells["Điểm CK"].Value), out diemCK);
-                double diemTB = Math.Round(diemGK * 0.4 + diemCK * 0.6, 1);
+                DocDiem(dtb, out diemTB);
+                string xepLoai = Convert.ToString(row.Cells["Xếp loại"].Value);
 
                 long daCo = 0;
                 using (var cmd = new SqliteCommand("SELECT COUNT(*) FROM KetQuaHocTap WHERE MaLop = @maLop AND MaHV = @maHV", conn))
@@ -238,7 +266,7 @@ public partial class NhapDiemKetQua : Form
                     cmd.Parameters.AddWithValue("@gk", diemGK);
                     cmd.Parameters.AddWithValue("@ck", diemCK);
                     cmd.Parameters.AddWithValue("@tb", diemTB);
-                    cmd.Parameters.AddWithValue("@xepLoai", XepLoai(diemTB));
+                    cmd.Parameters.AddWithValue("@xepLoai", xepLoai);
                     cmd.ExecuteNonQuery();
                 }
                 soHV++;

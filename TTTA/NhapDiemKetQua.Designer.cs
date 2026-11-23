@@ -70,7 +70,7 @@ partial class NhapDiemKetQua
         this.lblSoHV.AutoSize = true;
         this.lblSoHV.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 
-        this.lblHuongDan.Text = "Nhập điểm giữa kỳ, cuối kỳ (từ 0 đến 10) trực tiếp vào bảng. ĐTB = 40% giữa kỳ + 60% cuối kỳ";
+        this.lblHuongDan.Text = "Nhập điểm giữa kỳ, cuối kỳ (từ 0 đến 10) trực tiếp vào bảng. ĐTB = 40% giữa kỳ + 60% cuối kỳ. Vắng quá 50% số buổi hoặc có điểm 0 thì cấm thi";
         this.lblHuongDan.Location = new System.Drawing.Point(15, 60);
         this.lblHuongDan.AutoSize = true;
         this.lblHuongDan.ForeColor = System.Drawing.Color.DimGray;
