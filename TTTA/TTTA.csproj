@@ -49,6 +49,9 @@
       <Compile Update="ThuHocPhi.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="BienLaiHocPhi.cs">
+        <SubType>Form</SubType>
+      </Compile>
     </ItemGroup>
 
 </Project>

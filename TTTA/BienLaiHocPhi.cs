@@ -1,0 +1,147 @@
+﻿using System;
+using System.Data;
+using System.Windows.Forms;
+using Microsoft.Data.Sqlite;
+
+namespace TTTA;
+
+public partial class BienLaiHocPhi : Form
+{
+    private int maPTDangChon = 0;
+    
+    public BienLaiHocPhi()
+    {
+        InitializeComponent();
+        TaiDanhSachPhieuThu();
+
+        dgvPhieuThu.CellClick += dgvPhieuThu_CellClick;
+        btnTim.Click += btnTim_Click;
+        btnDong.Click += btnDong_Click;
+    }
+    
+    //load tat ca phieu thu, phieu moi nhat len dau
+    private void TaiDanhSachPhieuThu()
+    {
+        DataTable dt = new DataTable();
+        dt.Columns.Add("Mã PT");
+        dt.Columns.Add("Học viên");
+        dt.Columns.Add("Lớp học");
+        dt.Columns.Add("Đợt");
+        dt.Columns.Add("Ngày thu");
+        dt.Columns.Add("Số tiền");
+        dt.Columns.Add("Hình thức");
+        dt.Columns.Add("Người thu");
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            string sql = @"
+                SELECT pt.MaPhieuThu, hv.HoTenHV, lh.TenLop, pt.DotDong, pt.NgayThu,
+                       pt.SoTienThu, pt.HinhThucThanhToan, pt.NguoiThu
+                FROM PhieuThuHocPhi pt
+                JOIN DangKyHoc dk ON pt.MaDangKy = dk.MaDangKy
+                JOIN HocVien hv ON dk.MaHV = hv.MaHV
+                JOIN LopHoc lh ON dk.MaLop = lh.MaLop
+                WHERE 1=1";
+
+            if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                sql += " AND (hv.HoTenHV LIKE @tuKhoa OR hv.SoDienThoai LIKE @tuKhoa)";
+            sql += " ORDER BY pt.MaPhieuThu DESC";
+
+            using var cmd = new SqliteCommand(sql, conn);
+            if (!string.IsNullOrWhiteSpace(txtTimKiem.Text))
+                cmd.Parameters.AddWithValue("@tuKhoa", "%" + txtTimKiem.Text.Trim() + "%");
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    dt.Rows.Add(
+                        "PT-" + reader["MaPhieuThu"].ToString(),
+                        reader["HoTenHV"].ToString(),
+                        reader["TenLop"].ToString(),
+                        reader["DotDong"].ToString(),
+                        reader["NgayThu"].ToString(),
+                        Convert.ToDouble(reader["SoTienThu"]).ToString("N0"),
+                        reader["HinhThucThanhToan"].ToString(),
+                        reader["NguoiThu"].ToString()
+                    );
+                }
+            }
+        }
+
+        dgvPhieuThu.DataSource = dt;
+    }
+
+    //lay thong tin phieu thu va hien noi dung bien lai
+    private void HienThiBienLai(int maPT)
+    {
+        string sql = @"
+            SELECT pt.MaPhieuThu, pt.DotDong, pt.NgayThu, pt.SoTienThu, pt.HinhThucThanhToan, pt.NguoiThu, pt.GhiChu,
+                   hv.HoTenHV, hv.SoDienThoai, lh.TenLop, kh.TenKhoaHoc, dk.MaDangKy, dk.HocPhiPhaiDong,
+                   (SELECT SUM(SoTienThu) FROM PhieuThuHocPhi
+                    WHERE MaDangKy = pt.MaDangKy AND DotDong <= pt.DotDong) AS DaDongLuyKe
+            FROM PhieuThuHocPhi pt
+            JOIN DangKyHoc dk ON pt.MaDangKy = dk.MaDangKy
+            JOIN HocVien hv ON dk.MaHV = hv.MaHV
+            JOIN LopHoc lh ON dk.MaLop = lh.MaLop
+            JOIN KhoaHoc kh ON lh.MaKhoaHoc = kh.MaKhoaHoc
+            WHERE pt.MaPhieuThu = @ma";
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            using (var cmd = new SqliteCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@ma", maPT);
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (!reader.Read()) return;
+
+                    double soTien = Convert.ToDouble(reader["SoTienThu"]);
+                    double phaiDong = Convert.ToDouble(reader["HocPhiPhaiDong"]);
+                    double daDong = Convert.ToDouble(reader["DaDongLuyKe"]);
+
+                    //moi dong la 1 muc "ten muc: gia tri" de xuat csv cho de
+                    string noiDung = "";
+                    noiDung += "Số biên lai: BL-" + reader["MaPhieuThu"] + "\r\n";
+                    noiDung += "Ngày thu: " + reader["NgayThu"] + "\r\n";
+                    noiDung += "Học viên: " + reader["HoTenHV"] + "\r\n";
+                    noiDung += "Số điện thoại: " + reader["SoDienThoai"] + "\r\n";
+                    noiDung += "Khóa học: " + reader["TenKhoaHoc"] + "\r\n";
+                    noiDung += "Lớp học: " + reader["TenLop"] + "\r\n";
+                    noiDung += "Mã đăng ký: DK-" + reader["MaDangKy"] + "\r\n";
+                    noiDung += "Đợt đóng: " + reader["DotDong"] + "\r\n";
+                    noiDung += "Số tiền thu: " + soTien.ToString("N0") + " đ" + "\r\n";
+                    noiDung += "Hình thức thanh toán: " + reader["HinhThucThanhToan"] + "\r\n";
+                    noiDung += "Tổng học phí phải đóng: " + phaiDong.ToString("N0") + " đ" + "\r\n";
+                    noiDung += "Đã đóng tính đến phiếu này: " + daDong.ToString("N0") + " đ" + "\r\n";
+                    noiDung += "Còn lại: " + (phaiDong - daDong).ToString("N0") + " đ" + "\r\n";
+                    noiDung += "Người thu: " + reader["NguoiThu"] + "\r\n";
+                    noiDung += "Ghi chú: " + reader["GhiChu"];
+
+                    txtNoiDung.Text = noiDung;
+                    maPTDangChon = maPT;
+                }
+            }
+        }
+    }
+
+    private void dgvPhieuThu_CellClick(object sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0) return;
+
+        DataGridViewRow row = dgvPhieuThu.Rows[e.RowIndex];
+        string maPT = row.Cells["Mã PT"].Value.ToString().Replace("PT-", "");
+        HienThiBienLai(Convert.ToInt32(maPT));
+    }
+
+    private void btnTim_Click(object sender, EventArgs e)
+    {
+        TaiDanhSachPhieuThu();
+    }
+
+    private void btnDong_Click(object sender, EventArgs e)
+    {
+        this.Close();
+    }
+}
