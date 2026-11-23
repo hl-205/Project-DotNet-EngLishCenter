@@ -55,6 +55,9 @@
       <Compile Update="XepLichHoc.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="NhapDiemKetQua.cs">
+        <SubType>Form</SubType>
+      </Compile>
     </ItemGroup>
 
 </Project>
