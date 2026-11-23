@@ -9,6 +9,8 @@ namespace TTTA;
 public partial class NhapDiemKetQua : Form
 {
     private int soBuoiDaHoc = 0;
+    private int maLopDangXem = 0;
+    private bool chuaLuu = false;
     
     public NhapDiemKetQua()
     {
@@ -21,6 +23,8 @@ public partial class NhapDiemKetQua : Form
         btnDong.Click += btnDong_Click;
         btnTinhDiem.Click += btnTinhDiem_Click;
         btnLuuDiem.Click += btnLuuDiem_Click;
+        dgvDiem.CellEndEdit += dgvDiem_CellEndEdit;
+        this.FormClosing += NhapDiemKetQua_FormClosing;
     }
 
     private void NapDanhSachLop()
@@ -109,9 +113,23 @@ public partial class NhapDiemKetQua : Form
                 soBuoiDaHoc = Convert.ToInt32(cmd.ExecuteScalar());
             }
         }
-
+        //vang qua nua so buoi thi hien cam thi, khong hien diem
+        foreach (DataRow dong in dt.Rows)
+        {
+            int soBuoiVang = Convert.ToInt32(dong["Số buổi vắng"]);
+            if (soBuoiDaHoc > 0 && soBuoiVang * 2 > soBuoiDaHoc)
+            {
+                dong["Điểm GK"] = "";
+                dong["Điểm CK"] = "";
+                dong["ĐTB"] = "0.0";
+                dong["Xếp loại"] = "Cam thi";
+            }
+        }
+        
         dgvDiem.DataSource = dt;
         lblSoHV.Text = $"Lớp có {dt.Rows.Count} học viên, đã học {soBuoiDaHoc} buổi";
+        maLopDangXem = maLop;
+        chuaLuu = false;
     }
 
     //chi cho sua 2 cot diem, cac cot con lai chi xem
@@ -129,7 +147,31 @@ public partial class NhapDiemKetQua : Form
 
     private void cboLopHoc_SelectedIndexChanged(object sender, EventArgs e)
     {
+        //doi lop ma lop cu con diem chua luu thi hoi co luu khong
+        if (chuaLuu)
+        {
+            DialogResult hoi = MessageBox.Show("Điểm của lớp trước chưa được lưu, bạn có muốn lưu lại không?", "Xác nhận",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (hoi == DialogResult.Yes) btnLuuDiem_Click(sender, e);
+        }
         TaiBangDiem();
+    }
+    
+    //go xong 1 o diem thi tu tinh lai luon
+    private void dgvDiem_CellEndEdit(object sender, DataGridViewCellEventArgs e)
+    {
+        chuaLuu = true;
+        TinhDiemCaLop();
+    }
+
+    //dong form ma con diem chua luu thi hoi lai
+    private void NhapDiemKetQua_FormClosing(object sender, FormClosingEventArgs e)
+    {
+        if (!chuaLuu) return;
+
+        DialogResult hoi = MessageBox.Show("Có điểm vừa nhập chưa được lưu, bạn có chắc muốn đóng?", "Xác nhận",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+        if (hoi != DialogResult.Yes) e.Cancel = true;
     }
 
     //cho phep go 7,5 hoac 7.5 deu duoc, diem phai tu 0 den 10
@@ -166,6 +208,8 @@ public partial class NhapDiemKetQua : Form
             {
                 row.Cells["ĐTB"].Value = "0.0";
                 row.Cells["Xếp loại"].Value = "Cam thi";
+                row.Cells["Điểm GK"].Value = "";
+                row.Cells["Điểm CK"].Value = "";
                 continue;
             }
 
@@ -220,7 +264,7 @@ public partial class NhapDiemKetQua : Form
         }
         if (!TinhDiemCaLop()) return;
 
-        int maLop = Convert.ToInt32(cboLopHoc.SelectedValue);
+        int maLop = maLopDangXem;
         int soHV = 0;
 
         using (var conn = DatabaseHelper.GetConnection())
