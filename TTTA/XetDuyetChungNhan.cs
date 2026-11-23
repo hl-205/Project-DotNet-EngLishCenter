@@ -18,6 +18,8 @@ public partial class XetDuyetChungNhan : Form
 
         cboLopHoc.SelectedIndexChanged += cboLopHoc_SelectedIndexChanged;
         btnDong.Click += btnDong_Click;
+        btnDuyet.Click += btnDuyet_Click;
+        btnHuyDuyet.Click += btnHuyDuyet_Click;
     }
 
     private void NapDanhSachLop()
@@ -145,6 +147,92 @@ public partial class XetDuyetChungNhan : Form
         TaiBangXetDuyet();
     }
 
+    //duyet cap cho tat ca hoc vien dat dieu kien ma chua duoc cap
+    private void btnDuyet_Click(object sender, EventArgs e)
+    {
+        int soCanDuyet = 0;
+        foreach (DataGridViewRow row in dgvXetDuyet.Rows)
+        {
+            if (row.Cells["Kết quả xét"].Value.ToString() == "Đạt" && row.Cells["Trạng thái"].Value.ToString() == "Chưa cấp")
+                soCanDuyet++;
+        }
+
+        if (soCanDuyet == 0)
+        {
+            MessageBox.Show("Không có học viên nào mới đạt điều kiện để duyệt!", "Thông báo");
+            return;
+        }
+
+        DialogResult hoi = MessageBox.Show($"Duyệt cấp chứng nhận cho {soCanDuyet} học viên đạt điều kiện?", "Xác nhận",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (hoi != DialogResult.Yes) return;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            foreach (DataGridViewRow row in dgvXetDuyet.Rows)
+            {
+                if (row.Cells["Kết quả xét"].Value.ToString() != "Đạt") continue;
+                if (row.Cells["Trạng thái"].Value.ToString() != "Chưa cấp") continue;
+
+                int maHV = Convert.ToInt32(row.Cells["Mã HV"].Value.ToString().Replace("HV-", ""));
+                string sql = @"UPDATE KetQuaHocTap SET DuDieuKienCapChungNhan = 1, NgayCapChungNhan = @ngay
+                               WHERE MaLop = @maLop AND MaHV = @maHV";
+
+                using (var cmd = new SqliteCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@ngay", DateTime.Now.ToString("yyyy-MM-dd"));
+                    cmd.Parameters.AddWithValue("@maLop", maLopDangXem);
+                    cmd.Parameters.AddWithValue("@maHV", maHV);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        TaiBangXetDuyet();
+        MessageBox.Show($"Đã duyệt cấp chứng nhận cho {soCanDuyet} học viên!", "Thông báo");
+    }
+
+    //huy duyet cua hoc vien dang chon neu duyet nham
+    private void btnHuyDuyet_Click(object sender, EventArgs e)
+    {
+        if (dgvXetDuyet.CurrentRow == null)
+        {
+            MessageBox.Show("Vui lòng chọn học viên cần hủy duyệt!", "Thông báo");
+            return;
+        }
+
+        DataGridViewRow row = dgvXetDuyet.CurrentRow;
+        if (row.Cells["Trạng thái"].Value.ToString() == "Chưa cấp")
+        {
+            MessageBox.Show("Học viên này chưa được cấp chứng nhận!", "Thông báo");
+            return;
+        }
+
+        DialogResult hoi = MessageBox.Show("Hủy duyệt chứng nhận của học viên " + row.Cells["Họ tên"].Value + "?", "Xác nhận",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+        if (hoi != DialogResult.Yes) return;
+
+        int maHV = Convert.ToInt32(row.Cells["Mã HV"].Value.ToString().Replace("HV-", ""));
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            string sql = @"UPDATE KetQuaHocTap SET DuDieuKienCapChungNhan = 0, NgayCapChungNhan = ''
+                           WHERE MaLop = @maLop AND MaHV = @maHV";
+
+            using (var cmd = new SqliteCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@maLop", maLopDangXem);
+                cmd.Parameters.AddWithValue("@maHV", maHV);
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        TaiBangXetDuyet();
+        MessageBox.Show("Đã hủy duyệt chứng nhận!", "Thông báo");
+    }
+    
     private void btnDong_Click(object sender, EventArgs e)
     {
         this.Close();
