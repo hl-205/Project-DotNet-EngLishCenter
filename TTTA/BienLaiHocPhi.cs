@@ -22,6 +22,12 @@ public partial class BienLaiHocPhi : Form
         btnDong.Click += btnDong_Click;
     }
     
+    //mo tu form thu hoc phi thi hien san bien lai cua phieu do
+    public BienLaiHocPhi(int maPhieuThu) : this()
+    {
+        HienThiBienLai(maPhieuThu);
+    }
+    
     //load tat ca phieu thu, phieu moi nhat len dau
     private void TaiDanhSachPhieuThu()
     {
