@@ -19,6 +19,8 @@ public partial class BaoCaoThongKe : Form
         btnLamMoi.Click += btnLamMoi_Click;
         btnXuatExcel.Click += btnXuatExcel_Click;
         btnDong.Click += btnDong_Click;
+        dgvTheoThang.CellClick += dgvTheoThang_CellClick;
+        this.Shown += BaoCaoThongKe_Shown;
     }
 
     //lay cac nam co phieu thu, them nam hien tai neu chua co
@@ -140,6 +142,8 @@ public partial class BaoCaoThongKe : Form
     //tinh tren tat ca dang ky, khong loc theo nam
     private void TaiThongKeTheoKhoa()
     {
+        grpTheoKhoa.Text = "Thống kê theo khóa học (tất cả các năm)";
+        
         DataTable dt = new DataTable();
         dt.Columns.Add("Khóa học");
         dt.Columns.Add("Số lớp");
@@ -179,6 +183,75 @@ public partial class BaoCaoThongKe : Form
 
         dgvTheoKhoa.DataSource = dt;
     }
+    
+    //so tien thu trong 1 thang, chia theo tung lop va khoa hoc
+    private void TaiThuTheoLopTrongThang(int thang)
+    {
+        DataTable dt = new DataTable();
+        dt.Columns.Add("Khóa học");
+        dt.Columns.Add("Lớp học");
+        dt.Columns.Add("Số phiếu thu");
+        dt.Columns.Add("Số tiền thu");
+
+        double tongTien = 0;
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            string sql = @"
+                SELECT kh.TenKhoaHoc, lh.TenLop, COUNT(pt.MaPhieuThu) AS SoPhieu, SUM(pt.SoTienThu) AS SoTien
+                FROM PhieuThuHocPhi pt
+                JOIN DangKyHoc dk ON pt.MaDangKy = dk.MaDangKy
+                JOIN LopHoc lh ON dk.MaLop = lh.MaLop
+                JOIN KhoaHoc kh ON lh.MaKhoaHoc = kh.MaKhoaHoc
+                WHERE substr(pt.NgayThu, 1, 4) = @nam AND substr(pt.NgayThu, 6, 2) = @thang
+                GROUP BY lh.MaLop, kh.TenKhoaHoc, lh.TenLop
+                ORDER BY kh.TenKhoaHoc";
+
+            using (var cmd = new SqliteCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@nam", cboNam.Text);
+                cmd.Parameters.AddWithValue("@thang", thang.ToString("D2"));
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        double soTien = Convert.ToDouble(reader["SoTien"]);
+                        tongTien += soTien;
+                        dt.Rows.Add(
+                            reader["TenKhoaHoc"].ToString(),
+                            reader["TenLop"].ToString(),
+                            reader["SoPhieu"].ToString(),
+                            soTien.ToString("N0")
+                        );
+                    }
+                }
+            }
+        }
+
+        dgvTheoKhoa.DataSource = dt;
+        if (dt.Rows.Count == 0)
+            grpTheoKhoa.Text = $"Tháng {thang}/{cboNam.Text}: không có phiếu thu nào";
+        else
+            grpTheoKhoa.Text = $"Tiền thu tháng {thang}/{cboNam.Text} theo lớp: {tongTien:N0} đ";
+    }
+
+    //bam 1 thang thi xem chi tiet thang do, bam dong ca nam thi quay ve thong ke chung
+    private void dgvTheoThang_CellClick(object sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0) return;
+
+        if (e.RowIndex >= 12)
+            TaiThongKeTheoKhoa();
+        else
+            TaiThuTheoLopTrongThang(e.RowIndex + 1);
+    }
+
+    private void BaoCaoThongKe_Shown(object sender, EventArgs e)
+    {
+        dgvTheoThang.ClearSelection();
+        dgvTheoKhoa.ClearSelection();
+    }
 
     private void cboNam_SelectedIndexChanged(object sender, EventArgs e)
     {
@@ -217,11 +290,23 @@ public partial class BaoCaoThongKe : Form
                 }
                 sb.AppendLine();
 
-                sb.AppendLine("THỐNG KÊ THEO KHÓA HỌC");
-                sb.AppendLine("Khóa học,Số lớp,Lượt đăng ký,Đã thu,Còn nợ");
+                sb.AppendLine(grpTheoKhoa.Text.ToUpper());
+                string tieuDe = "";
+                foreach (DataGridViewColumn col in dgvTheoKhoa.Columns)
+                {
+                    tieuDe += col.HeaderText + ",";
+                }
+                sb.AppendLine(tieuDe.TrimEnd(','));
+
                 foreach (DataGridViewRow row in dgvTheoKhoa.Rows)
                 {
-                    sb.AppendLine($"\"{row.Cells[0].Value}\",\"{row.Cells[1].Value}\",\"{row.Cells[2].Value}\",\"{row.Cells[3].Value}\",\"{row.Cells[4].Value}\"");
+                    string dong = "";
+                    for (int i = 0; i < dgvTheoKhoa.Columns.Count; i++)
+                    {
+                        dong += $"\"{row.Cells[i].Value}\"";
+                        if (i < dgvTheoKhoa.Columns.Count - 1) dong += ",";
+                    }
+                    sb.AppendLine(dong);
                 }
 
                 File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
