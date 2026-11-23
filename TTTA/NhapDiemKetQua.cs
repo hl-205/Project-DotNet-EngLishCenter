@@ -17,6 +17,7 @@ public partial class NhapDiemKetQua : Form
 
         cboLopHoc.SelectedIndexChanged += cboLopHoc_SelectedIndexChanged;
         btnDong.Click += btnDong_Click;
+        btnTinhDiem.Click += btnTinhDiem_Click;
     }
 
     private void NapDanhSachLop()
@@ -121,6 +122,66 @@ public partial class NhapDiemKetQua : Form
         TaiBangDiem();
     }
 
+    //cho phep go 7,5 hoac 7.5 deu duoc, diem phai tu 0 den 10
+    private bool DocDiem(string chuoi, out double diem)
+    {
+        chuoi = chuoi.Replace(",", ".");
+        if (!double.TryParse(chuoi, NumberStyles.Float, CultureInfo.InvariantCulture, out diem)) return false;
+        return diem >= 0 && diem <= 10;
+    }
+
+    private string XepLoai(double dtb)
+    {
+        if (dtb >= 9) return "Xuat sac";
+        if (dtb >= 7.5) return "Gioi";
+        if (dtb >= 6.5) return "Kha";
+        if (dtb >= 5) return "Trung binh";
+        return "Yeu";
+    }
+
+    //tinh dtb tung dong, dong nao chua nhap du 2 diem thi bo qua
+    private bool TinhDiemCaLop()
+    {
+        dgvDiem.EndEdit();
+
+        foreach (DataGridViewRow row in dgvDiem.Rows)
+        {
+            string gk = Convert.ToString(row.Cells["Điểm GK"].Value).Trim();
+            string ck = Convert.ToString(row.Cells["Điểm CK"].Value).Trim();
+
+            if (gk == "" || ck == "")
+            {
+                row.Cells["ĐTB"].Value = "";
+                row.Cells["Xếp loại"].Value = "";
+                continue;
+            }
+
+            double diemGK, diemCK;
+            if (!DocDiem(gk, out diemGK) || !DocDiem(ck, out diemCK))
+            {
+                MessageBox.Show("Điểm của học viên " + row.Cells["Họ tên"].Value + " không hợp lệ (phải là số từ 0 đến 10)!", "Thông báo");
+                return false;
+            }
+
+            double dtb = Math.Round(diemGK * 0.4 + diemCK * 0.6, 1);
+            row.Cells["ĐTB"].Value = dtb.ToString("0.0", CultureInfo.InvariantCulture);
+            row.Cells["Xếp loại"].Value = XepLoai(dtb);
+        }
+        return true;
+    }
+
+    private void btnTinhDiem_Click(object sender, EventArgs e)
+    {
+        if (dgvDiem.Rows.Count == 0)
+        {
+            MessageBox.Show("Lớp này chưa có học viên nào!", "Thông báo");
+            return;
+        }
+
+        if (TinhDiemCaLop())
+            MessageBox.Show("Đã tính xong điểm trung bình và xếp loại, nhớ bấm Lưu kết quả!", "Thông báo");
+    }
+    
     private void btnDong_Click(object sender, EventArgs e)
     {
         this.Close();
