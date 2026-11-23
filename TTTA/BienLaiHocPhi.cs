@@ -20,6 +20,8 @@ public partial class BienLaiHocPhi : Form
         btnTim.Click += btnTim_Click;
         btnXuatBienLai.Click += btnXuatBienLai_Click;
         btnDong.Click += btnDong_Click;
+        this.Shown += BienLaiHocPhi_Shown;
+        this.Resize += BienLaiHocPhi_Resize;
     }
     
     //mo tu form thu hoc phi thi hien san bien lai cua phieu do
@@ -147,6 +149,35 @@ public partial class BienLaiHocPhi : Form
     private void btnTim_Click(object sender, EventArgs e)
     {
         TaiDanhSachPhieuThu();
+    }
+    
+    //to lai dung dong cua phieu dang xem
+    private void BienLaiHocPhi_Shown(object sender, EventArgs e)
+    {
+        if (maPTDangChon == 0)
+        {
+            dgvPhieuThu.ClearSelection();
+            return;
+        }
+
+        foreach (DataGridViewRow row in dgvPhieuThu.Rows)
+        {
+            if (row.Cells["Mã PT"].Value.ToString() == "PT-" + maPTDangChon)
+            {
+                dgvPhieuThu.CurrentCell = row.Cells[0];
+                return;
+            }
+        }
+    }
+
+    //chia deu 2 khung 
+    private void BienLaiHocPhi_Resize(object sender, EventArgs e)
+    {
+        int nuaRong = (this.ClientSize.Width - 45) / 2;
+        grpPhieuThu.Width = nuaRong;
+        grpBienLai.Left = grpPhieuThu.Right + 15;
+        grpBienLai.Width = nuaRong;
+        btnXuatBienLai.Left = grpBienLai.Left;
     }
     
     //xuat bien lai dang xem ra file csv, moi dong la 1 muc

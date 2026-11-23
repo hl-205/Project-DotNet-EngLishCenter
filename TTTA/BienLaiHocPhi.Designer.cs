@@ -96,7 +96,7 @@ partial class BienLaiHocPhi
         this.grpBienLai.Text = "Nội dung biên lai";
         this.grpBienLai.Location = new System.Drawing.Point(670, 12);
         this.grpBienLai.Size = new System.Drawing.Size(495, 600);
-        this.grpBienLai.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        this.grpBienLai.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
 
         this.txtNoiDung.Location = new System.Drawing.Point(15, 30);
         this.txtNoiDung.Size = new System.Drawing.Size(465, 555);

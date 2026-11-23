@@ -91,11 +91,11 @@ partial class XepLichHoc
         this.grpLopHoc.Text = "Chọn lớp cần xếp lịch";
         this.grpLopHoc.Location = new System.Drawing.Point(15, 12);
         this.grpLopHoc.Size = new System.Drawing.Size(1150, 250);
-        this.grpLopHoc.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        this.grpLopHoc.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 
         this.dgvLopHoc.Location = new System.Drawing.Point(15, 30);
         this.dgvLopHoc.Size = new System.Drawing.Size(1120, 205);
-        this.dgvLopHoc.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        this.dgvLopHoc.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
         this.dgvLopHoc.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
         this.dgvLopHoc.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
         this.dgvLopHoc.ReadOnly = true;
@@ -108,6 +108,7 @@ partial class XepLichHoc
         this.grpLichMoi.Text = "Lịch học mới";
         this.grpLichMoi.Location = new System.Drawing.Point(15, 275);
         this.grpLichMoi.Size = new System.Drawing.Size(480, 230);
+        this.grpLichMoi.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
 
         this.lblTenLop.Text = "Lớp đang chọn:";
         this.lblTenLop.Location = new System.Drawing.Point(15, 34);
@@ -158,21 +159,24 @@ partial class XepLichHoc
         this.btnKiemTra.Text = "Kiểm tra xung đột";
         this.btnKiemTra.Location = new System.Drawing.Point(15, 520);
         this.btnKiemTra.Size = new System.Drawing.Size(170, 38);
+        this.btnKiemTra.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
 
         this.btnLuuLich.Text = "Lưu lịch học";
         this.btnLuuLich.Location = new System.Drawing.Point(195, 520);
         this.btnLuuLich.Size = new System.Drawing.Size(150, 38);
         this.btnLuuLich.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-
+        this.btnLuuLich.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+        
         this.btnLamMoi.Text = "Làm mới";
         this.btnLamMoi.Location = new System.Drawing.Point(355, 520);
         this.btnLamMoi.Size = new System.Drawing.Size(110, 38);
+        this.btnLamMoi.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
 
         //khung ket qua kiem tra xung dot
         this.grpXungDot.Text = "Kết quả kiểm tra xung đột";
         this.grpXungDot.Location = new System.Drawing.Point(510, 275);
         this.grpXungDot.Size = new System.Drawing.Size(655, 330);
-        this.grpXungDot.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        this.grpXungDot.Anchor =System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 
         this.lblKetQua.Text = "Chưa kiểm tra xung đột";
         this.lblKetQua.Location = new System.Drawing.Point(15, 32);
