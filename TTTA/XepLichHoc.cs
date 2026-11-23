@@ -20,6 +20,7 @@ public partial class XepLichHoc : Form
         btnLamMoi.Click += btnLamMoi_Click;
         btnDong.Click += btnDong_Click;
         btnKiemTra.Click += btnKiemTra_Click;
+        btnLuuLich.Click += btnLuuLich_Click;
     }
     
     //lich va ca hoc giong ben form quan ly lop hoc
@@ -272,6 +273,37 @@ public partial class XepLichHoc : Form
     {
         if (!KiemTraDauVao()) return;
         KiemTraXungDot();
+    }
+    
+    //luu lich moi, con xung dot thi khong cho luu
+    private void btnLuuLich_Click(object sender, EventArgs e)
+    {
+        if (!KiemTraDauVao()) return;
+
+        if (KiemTraXungDot() > 0)
+        {
+            MessageBox.Show("Lịch học mới bị xung đột, vui lòng xem bảng kết quả và chọn lại!", "Cảnh báo");
+            return;
+        }
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            string sql = "UPDATE LopHoc SET ThuHoc = @thu, CaHoc = @ca, MaPhong = @phong, MaGV = @gv WHERE MaLop = @maLop";
+
+            using (var cmd = new SqliteCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@thu", cboThuHoc.Text);
+                cmd.Parameters.AddWithValue("@ca", cboCaHoc.Text);
+                cmd.Parameters.AddWithValue("@phong", Convert.ToInt32(cboPhongHoc.SelectedValue));
+                cmd.Parameters.AddWithValue("@gv", Convert.ToInt32(cboGiaoVien.SelectedValue));
+                cmd.Parameters.AddWithValue("@maLop", maLopDangChon);
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        TaiDanhSachLopHoc();
+        MessageBox.Show("Đã lưu lịch học mới cho lớp " + txtTenLop.Text + "!", "Thông báo");
     }
 
     private void btnLamMoi_Click(object sender, EventArgs e)
