@@ -58,6 +58,9 @@
       <Compile Update="NhapDiemKetQua.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="XetDuyetChungNhan.cs">
+        <SubType>Form</SubType>
+      </Compile>
     </ItemGroup>
 
 </Project>
