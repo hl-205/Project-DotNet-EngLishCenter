@@ -2,6 +2,8 @@
 using System.Data;
 using System.Windows.Forms;
 using Microsoft.Data.Sqlite;
+using System.IO;
+using System.Text;
 
 namespace TTTA;
 
@@ -16,6 +18,7 @@ public partial class BienLaiHocPhi : Form
 
         dgvPhieuThu.CellClick += dgvPhieuThu_CellClick;
         btnTim.Click += btnTim_Click;
+        btnXuatBienLai.Click += btnXuatBienLai_Click;
         btnDong.Click += btnDong_Click;
     }
     
@@ -139,7 +142,43 @@ public partial class BienLaiHocPhi : Form
     {
         TaiDanhSachPhieuThu();
     }
+    
+    //xuat bien lai dang xem ra file csv, moi dong la 1 muc
+    private void btnXuatBienLai_Click(object sender, EventArgs e)
+    {
+        if (maPTDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn phiếu thu cần xuất biên lai!", "Thông báo");
+            return;
+        }
 
+        using (SaveFileDialog sfd = new SaveFileDialog())
+        {
+            sfd.Filter = "Excel CSV (*.csv)|*.csv";
+            sfd.FileName = "BienLai_PT" + maPTDangChon + ".csv";
+
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine("BIÊN LAI THU HỌC PHÍ - TRUNG TÂM TIẾNG ANH");
+                sb.AppendLine("Nội dung,Giá trị");
+
+                foreach (string dong in txtNoiDung.Lines)
+                {
+                    int viTri = dong.IndexOf(": ");
+                    if (viTri < 0) continue;
+
+                    string ten = dong.Substring(0, viTri);
+                    string giaTri = dong.Substring(viTri + 2);
+                    sb.AppendLine($"\"{ten}\",\"{giaTri}\"");
+                }
+
+                File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
+                MessageBox.Show("Xuất biên lai thành công!", "Thông báo");
+            }
+        }
+    }
+    
     private void btnDong_Click(object sender, EventArgs e)
     {
         this.Close();
