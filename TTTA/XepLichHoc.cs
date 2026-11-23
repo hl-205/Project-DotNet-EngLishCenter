@@ -2,6 +2,7 @@
 using System.Data;
 using System.Windows.Forms;
 using Microsoft.Data.Sqlite;
+using System.Drawing;
 
 namespace TTTA;
 
@@ -18,6 +19,7 @@ public partial class XepLichHoc : Form
         dgvLopHoc.CellClick += dgvLopHoc_CellClick;
         btnLamMoi.Click += btnLamMoi_Click;
         btnDong.Click += btnDong_Click;
+        btnKiemTra.Click += btnKiemTra_Click;
     }
     
     //lich va ca hoc giong ben form quan ly lop hoc
@@ -148,6 +150,128 @@ public partial class XepLichHoc : Form
 
         dgvXungDot.DataSource = null;
         lblKetQua.Text = "Chưa kiểm tra xung đột";
+        lblKetQua.ForeColor = Color.Black;
+    }
+    
+        //2 lich bi trung khi co it nhat 1 ngay giong nhau, vd T3-T5-T7 va T7-CN cung hoc T7
+    private bool TrungNgayHoc(string lich1, string lich2)
+    {
+        string[] ngay1 = lich1.Split('-');
+        string[] ngay2 = lich2.Split('-');
+
+        foreach (string a in ngay1)
+        {
+            foreach (string b in ngay2)
+            {
+                if (a == b) return true;
+            }
+        }
+        return false;
+    }
+
+    //so lich moi voi cac lop khac cung ca, tra ve so xung dot tim thay
+    private int KiemTraXungDot()
+    {
+        DataTable dt = new DataTable();
+        dt.Columns.Add("Lớp bị trùng");
+        dt.Columns.Add("Lịch học");
+        dt.Columns.Add("Ca học");
+        dt.Columns.Add("Lý do");
+
+        string thuHoc = cboThuHoc.Text;
+        string caHoc = cboCaHoc.Text;
+        int maPhong = Convert.ToInt32(cboPhongHoc.SelectedValue);
+        int maGV = Convert.ToInt32(cboGiaoVien.SelectedValue);
+
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+
+            string sql = @"
+                SELECT lh.TenLop, lh.ThuHoc, lh.CaHoc, lh.MaPhong, lh.MaGV, ph.TenPhong, gv.HoTenGV
+                FROM LopHoc lh
+                JOIN PhongHoc ph ON lh.MaPhong = ph.MaPhong
+                JOIN GiaoVien gv ON lh.MaGV = gv.MaGV
+                WHERE lh.MaLop <> @maLop AND lh.CaHoc = @ca AND lh.TrangThai <> 'Da ket thuc'";
+
+            using (var cmd = new SqliteCommand(sql, conn))
+            {
+                cmd.Parameters.AddWithValue("@maLop", maLopDangChon);
+                cmd.Parameters.AddWithValue("@ca", caHoc);
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        if (!TrungNgayHoc(thuHoc, reader["ThuHoc"].ToString())) continue;
+
+                        string lyDo = "";
+                        if (Convert.ToInt32(reader["MaPhong"]) == maPhong)
+                            lyDo = "Trùng phòng " + reader["TenPhong"];
+                        if (Convert.ToInt32(reader["MaGV"]) == maGV)
+                        {
+                            if (lyDo != "") lyDo += ", ";
+                            lyDo += "Trùng giáo viên " + reader["HoTenGV"];
+                        }
+
+                        if (lyDo != "")
+                            dt.Rows.Add(reader["TenLop"].ToString(), reader["ThuHoc"].ToString(), reader["CaHoc"].ToString(), lyDo);
+                    }
+                }
+            }
+
+            //phong phai du cho cho si so toi da cua lop
+            string sqlSucChua = @"
+                SELECT ph.TenPhong, ph.SucChua, lh.SiSoToiDa FROM PhongHoc ph, LopHoc lh
+                WHERE ph.MaPhong = @phong AND lh.MaLop = @maLop";
+            using (var cmd = new SqliteCommand(sqlSucChua, conn))
+            {
+                cmd.Parameters.AddWithValue("@phong", maPhong);
+                cmd.Parameters.AddWithValue("@maLop", maLopDangChon);
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read() && Convert.ToInt32(reader["SucChua"]) < Convert.ToInt32(reader["SiSoToiDa"]))
+                    {
+                        dt.Rows.Add(txtTenLop.Text, thuHoc, caHoc,
+                            "Phòng " + reader["TenPhong"] + " chỉ chứa " + reader["SucChua"] + " người, lớp tối đa " + reader["SiSoToiDa"] + " học viên");
+                    }
+                }
+            }
+        }
+
+        dgvXungDot.DataSource = dt;
+        if (dt.Rows.Count == 0)
+        {
+            lblKetQua.Text = "Không có xung đột, có thể lưu lịch học";
+            lblKetQua.ForeColor = Color.Green;
+        }
+        else
+        {
+            lblKetQua.Text = $"Phát hiện {dt.Rows.Count} xung đột, cần chọn lại lịch!";
+            lblKetQua.ForeColor = Color.Red;
+        }
+
+        return dt.Rows.Count;
+    }
+
+    private bool KiemTraDauVao()
+    {
+        if (maLopDangChon == 0)
+        {
+            MessageBox.Show("Vui lòng chọn lớp cần xếp lịch ở bảng phía trên!", "Thông báo");
+            return false;
+        }
+        if (cboThuHoc.SelectedIndex < 0 || cboCaHoc.SelectedIndex < 0)
+        {
+            MessageBox.Show("Vui lòng chọn lịch học và ca học!", "Thông báo");
+            return false;
+        }
+        return true;
+    }
+
+    private void btnKiemTra_Click(object sender, EventArgs e)
+    {
+        if (!KiemTraDauVao()) return;
+        KiemTraXungDot();
     }
 
     private void btnLamMoi_Click(object sender, EventArgs e)
@@ -158,6 +282,7 @@ public partial class XepLichHoc : Form
         cboCaHoc.SelectedIndex = -1;
         dgvXungDot.DataSource = null;
         lblKetQua.Text = "Chưa kiểm tra xung đột";
+        lblKetQua.ForeColor = Color.Black;
         TaiDanhSachLopHoc();
     }
 
