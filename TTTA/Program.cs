@@ -8,15 +8,21 @@ namespace TTTA
             ApplicationConfiguration.Initialize();
             DatabaseHelper.InitDatabase();
 
-            using (var formDangNhap = new FormDangNhap())
+            bool tiepTucDangNhap = true;
+            while (tiepTucDangNhap)
             {
-                if (formDangNhap.ShowDialog() == DialogResult.OK)
-                {
-                    Application.Run(new Form1(
-                        formDangNhap.TenDangNhap,
-                        formDangNhap.HoTen,
-                        formDangNhap.VaiTro));
-                }
+                using var formDangNhap = new FormDangNhap();
+                if (formDangNhap.ShowDialog() != DialogResult.OK)
+                    break;
+
+                using var formChinh = new Form1(
+                    formDangNhap.TenDangNhap,
+                    formDangNhap.HoTen,
+                    formDangNhap.VaiTro);
+                formChinh.ShowDialog();
+
+                // Chỉ quay lại đăng nhập khi người dùng xác nhận đăng xuất.
+                tiepTucDangNhap = formChinh.DaDangXuat;
             }
         }
     }
