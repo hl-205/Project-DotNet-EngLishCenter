@@ -83,7 +83,7 @@ namespace TTTA
 
             mnuHocVien.Click += (_, _) => ThongBaoChuaLam("Học viên");
             mnuDanhMucPhongHoc.Click += (_, _) => MoQuanLyDanhMucPhongHoc();
-            mnuGiangVien.Click += (_, _) => ThongBaoChuaLam("Giảng viên");
+            mnuGiangVien.Click += (_, _) => MoQuanLiHoSoGiaoVien();
             mnuHocPhi.Click += (_, _) => ThongBaoChuaLam("Học phí");
             mnuBaoCao.Click += (_, _) => ThongBaoChuaLam("Báo cáo");
             mnuTroGiup.Click += (_, _) =>
@@ -116,6 +116,12 @@ namespace TTTA
         private void MoQuanLyDanhMucPhongHoc()
         {
             using var frm = new QuanLiDanhMucPhongHoc();
+            frm.ShowDialog(this);
+        }
+
+        private void MoQuanLiHoSoGiaoVien()
+        {
+            using var frm = new QuanLiHoSoGiaoVien();
             frm.ShowDialog(this);
         }
 

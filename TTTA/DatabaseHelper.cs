@@ -54,7 +54,8 @@ namespace TTTA
                         HoTenGV TEXT NOT NULL,
                         SoDienThoai TEXT,
                         Email TEXT,
-                        ChuyenMon TEXT
+                        ChuyenMon TEXT,
+                        TrinhDo TEXT
                     );
 
                     CREATE TABLE IF NOT EXISTS LopHoc (
@@ -145,9 +146,26 @@ namespace TTTA
                 DamBaoCotTrangThaiNgayTaoTaiKhoan(conn);
                 DamBaoCotGhiChuPhongHoc(conn);
                 DamBaoCotTrangThaiUuDai(conn);
+                DamBaoCotTrinhDoGiaoVien(conn);
 
                 //ham them du lieu mau ban dau
                 ThemDuLieuMau(conn);
+            }
+        }
+
+        private static void DamBaoCotTrinhDoGiaoVien(SqliteConnection conn)
+        {
+            using var check = new SqliteCommand("PRAGMA table_info(GiaoVien)", conn);
+            using var reader = check.ExecuteReader();
+            bool coTrinhDo = false;
+            while (reader.Read())
+                if (string.Equals(reader["name"].ToString(), "TrinhDo", StringComparison.OrdinalIgnoreCase))
+                    coTrinhDo = true;
+            reader.Close();
+            if (!coTrinhDo)
+            {
+                using var alter = new SqliteCommand("ALTER TABLE GiaoVien ADD COLUMN TrinhDo TEXT", conn);
+                alter.ExecuteNonQuery();
             }
         }
 
