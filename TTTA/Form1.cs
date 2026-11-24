@@ -8,6 +8,8 @@ namespace TTTA
         private string _hoTen;
         private readonly string _vaiTro;
 
+        public bool DaDangXuat { get; private set; }
+
         public Form1() : this("admin", "Quản trị viên", "Admin")
         {
         }
@@ -53,6 +55,7 @@ namespace TTTA
                 if (MessageBox.Show("Bạn có muốn đăng xuất?", "Xác nhận",
                         MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
+                    DaDangXuat = true;
                     Close();
                 }
             };
