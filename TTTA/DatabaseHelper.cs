@@ -6,7 +6,8 @@ namespace TTTA
 {
     public class DatabaseHelper
     {
-        private static string dbFile = "trungtam.db";
+        //file db luon nam canh file .exe, chay tu dau cung dung 1 file
+        private static string dbFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "trungtam.db");
         private static string connString = $"Data Source={dbFile}";
 
         //ten tai khoan dang dang nhap, dung de ghi nguoi thu tien

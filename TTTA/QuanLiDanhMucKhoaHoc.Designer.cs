@@ -94,7 +94,7 @@ partial class QuanLiDanhMucKhoaHoc
         this.grpThongTin.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
         this.grpThongTin.ForeColor = System.Drawing.Color.FromArgb(40, 60, 90);
         this.grpThongTin.Location = new System.Drawing.Point(18, 48);
-        this.grpThongTin.Size = new System.Drawing.Size(1144, 92);
+        this.grpThongTin.Size = new System.Drawing.Size(1144, 128);
         this.grpThongTin.Anchor = System.Windows.Forms.AnchorStyles.Top
             | System.Windows.Forms.AnchorStyles.Left
             | System.Windows.Forms.AnchorStyles.Right;
@@ -139,8 +139,6 @@ partial class QuanLiDanhMucKhoaHoc
         this.numHocPhi.Maximum = 500000000;
         this.numHocPhi.Increment = 100000;
         this.numHocPhi.Value = 4500000;
-        this.lblHocPhi.Visible = false;
-        this.numHocPhi.Visible = false;
 
         this.lblMoTa.Text = "Mô tả:";
         this.lblMoTa.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -152,8 +150,6 @@ partial class QuanLiDanhMucKhoaHoc
         this.txtMoTa.Anchor = System.Windows.Forms.AnchorStyles.Top
             | System.Windows.Forms.AnchorStyles.Left
             | System.Windows.Forms.AnchorStyles.Right;
-        this.lblMoTa.Visible = false;
-        this.txtMoTa.Visible = false;
 
         this.lblBatBuoc.Text = "* Các trường có dấu (*) là bắt buộc nhập. Học phí tính theo đồng.";
         this.lblBatBuoc.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Italic);
@@ -175,7 +171,7 @@ partial class QuanLiDanhMucKhoaHoc
         this.grpThongTin.Controls.Add(this.lblBatBuoc);
 
         this.btnThem.Text = "+ Thêm";
-        this.btnThem.Location = new System.Drawing.Point(18, 150);
+        this.btnThem.Location = new System.Drawing.Point(18, 190);
         this.btnThem.Size = new System.Drawing.Size(96, 32);
         this.btnThem.BackColor = System.Drawing.Color.FromArgb(40, 167, 69);
         this.btnThem.ForeColor = System.Drawing.Color.White;
@@ -185,7 +181,7 @@ partial class QuanLiDanhMucKhoaHoc
         this.btnThem.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 
         this.btnSua.Text = "Sửa";
-        this.btnSua.Location = new System.Drawing.Point(122, 150);
+        this.btnSua.Location = new System.Drawing.Point(122, 190);
         this.btnSua.Size = new System.Drawing.Size(90, 32);
         this.btnSua.BackColor = System.Drawing.Color.FromArgb(0, 123, 255);
         this.btnSua.ForeColor = System.Drawing.Color.White;
@@ -195,7 +191,7 @@ partial class QuanLiDanhMucKhoaHoc
         this.btnSua.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 
         this.btnXoa.Text = "Xóa";
-        this.btnXoa.Location = new System.Drawing.Point(222, 150);
+        this.btnXoa.Location = new System.Drawing.Point(222, 190);
         this.btnXoa.Size = new System.Drawing.Size(88, 32);
         this.btnXoa.BackColor = System.Drawing.Color.FromArgb(220, 53, 69);
         this.btnXoa.ForeColor = System.Drawing.Color.White;
@@ -205,7 +201,7 @@ partial class QuanLiDanhMucKhoaHoc
         this.btnXoa.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 
         this.btnLamMoi.Text = "Làm mới";
-        this.btnLamMoi.Location = new System.Drawing.Point(320, 150);
+        this.btnLamMoi.Location = new System.Drawing.Point(320, 190);
         this.btnLamMoi.Size = new System.Drawing.Size(96, 32);
         this.btnLamMoi.BackColor = System.Drawing.Color.FromArgb(108, 117, 125);
         this.btnLamMoi.ForeColor = System.Drawing.Color.White;
@@ -220,7 +216,7 @@ partial class QuanLiDanhMucKhoaHoc
         this.lblTimKiem.AutoSize = true;
         this.lblTimKiem.Visible = false;
 
-        this.txtTimKiem.Location = new System.Drawing.Point(680, 152);
+        this.txtTimKiem.Location = new System.Drawing.Point(680, 192);
         this.txtTimKiem.Size = new System.Drawing.Size(285, 28);
         this.txtTimKiem.Font = new System.Drawing.Font("Segoe UI", 9F);
         this.txtTimKiem.PlaceholderText = "Nhập tên khóa học cần tìm...";
@@ -229,7 +225,7 @@ partial class QuanLiDanhMucKhoaHoc
             | System.Windows.Forms.AnchorStyles.Right;
 
         this.btnTim.Text = "⌕ Tìm kiếm";
-        this.btnTim.Location = new System.Drawing.Point(975, 150);
+        this.btnTim.Location = new System.Drawing.Point(975, 190);
         this.btnTim.Size = new System.Drawing.Size(120, 32);
         this.btnTim.BackColor = System.Drawing.Color.FromArgb(0, 102, 204);
         this.btnTim.ForeColor = System.Drawing.Color.White;
@@ -242,11 +238,11 @@ partial class QuanLiDanhMucKhoaHoc
         this.lblDanhSach.Text = "Danh sách khóa học";
         this.lblDanhSach.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
         this.lblDanhSach.ForeColor = System.Drawing.Color.FromArgb(40, 60, 90);
-        this.lblDanhSach.Location = new System.Drawing.Point(18, 194);
+        this.lblDanhSach.Location = new System.Drawing.Point(18, 234);
         this.lblDanhSach.AutoSize = true;
 
-        this.dgvKhoaHoc.Location = new System.Drawing.Point(18, 222);
-        this.dgvKhoaHoc.Size = new System.Drawing.Size(1144, 370);
+        this.dgvKhoaHoc.Location = new System.Drawing.Point(18, 262);
+        this.dgvKhoaHoc.Size = new System.Drawing.Size(1144, 330);
         this.dgvKhoaHoc.Anchor = System.Windows.Forms.AnchorStyles.Top
             | System.Windows.Forms.AnchorStyles.Bottom
             | System.Windows.Forms.AnchorStyles.Left
