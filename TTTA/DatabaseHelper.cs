@@ -9,6 +9,9 @@ namespace TTTA
         private static string dbFile = "trungtam.db";
         private static string connString = $"Data Source={dbFile}";
 
+        //ten tai khoan dang dang nhap, dung de ghi nguoi thu tien
+        public static string NguoiDangNhap = "admin";
+
         public static SqliteConnection GetConnection()
         {
             return new SqliteConnection(connString);
