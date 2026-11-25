@@ -150,6 +150,21 @@ public partial class XetDuyetChungNhan : Form
     //duyet cap cho tat ca hoc vien dat dieu kien ma chua duoc cap
     private void btnDuyet_Click(object sender, EventArgs e)
     {
+        //lop phai hoc xong moi duoc cap chung nhan
+        using (var conn = DatabaseHelper.GetConnection())
+        {
+            conn.Open();
+            using (var cmd = new SqliteCommand("SELECT TrangThai FROM LopHoc WHERE MaLop = @maLop", conn))
+            {
+                cmd.Parameters.AddWithValue("@maLop", maLopDangXem);
+                if (Convert.ToString(cmd.ExecuteScalar()) != "Da ket thuc")
+                {
+                    MessageBox.Show("Lớp này chưa kết thúc nên chưa thể cấp chứng nhận!\nVào Quản lý lớp học đổi trạng thái lớp thành \"Da ket thuc\" trước.", "Thông báo");
+                    return;
+                }
+            }
+        }
+
         int soCanDuyet = 0;
         foreach (DataGridViewRow row in dgvXetDuyet.Rows)
         {

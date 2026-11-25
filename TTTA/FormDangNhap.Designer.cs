@@ -169,14 +169,14 @@ partial class FormDangNhap
         this.pnlStatus.Controls.Add(this.lblCSDL);
 
         // lblMayChu
-        this.lblMayChu.Text = "●  Máy chủ: SQL Server (127.0.0.1:1433)";
+        this.lblMayChu.Text = "●  Kết nối: SQLite";
         this.lblMayChu.ForeColor = System.Drawing.Color.FromArgb(0, 128, 0);
         this.lblMayChu.Location = new System.Drawing.Point(8, 4);
         this.lblMayChu.AutoSize = true;
         this.lblMayChu.Font = new System.Drawing.Font("Segoe UI", 8.5F);
 
         // lblCSDL
-        this.lblCSDL.Text = "CSDL: QL_TrungTamNgoaiNgu";
+        this.lblCSDL.Text = "CSDL: trungtam.db";
         this.lblCSDL.ForeColor = System.Drawing.Color.FromArgb(60, 60, 60);
         this.lblCSDL.Location = new System.Drawing.Point(320, 4);
         this.lblCSDL.AutoSize = true;

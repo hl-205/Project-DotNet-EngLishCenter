@@ -238,7 +238,7 @@ partial class Form1
         this.btnDangXuat.Text = "🚪 Đăng xuất";
         this.btnDangXuat.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
 
-        this.lblCheDo.Text = "Chế độ: MDI Parent  [v1.0.4]";
+        this.lblCheDo.Text = "Phiên bản 1.0.4";
         this.lblCheDo.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
         this.lblCheDo.ForeColor = System.Drawing.Color.FromArgb(80, 100, 130);
         this.lblCheDo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Italic);
@@ -409,7 +409,7 @@ partial class Form1
         this.lblNguoiDung.BorderStyle = System.Windows.Forms.Border3DStyle.Etched;
         this.lblNguoiDung.Margin = new System.Windows.Forms.Padding(4, 3, 8, 2);
 
-        this.lblServer.Text = "Server: 127.0.0.1:1433  [SQL Server]";
+        this.lblServer.Text = "CSDL: SQLite (trungtam.db)";
         this.lblServer.Spring = true;
         this.lblServer.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 

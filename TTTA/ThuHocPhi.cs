@@ -40,7 +40,7 @@ public partial class ThuHocPhi : Form
         cboHinhThuc.Items.Add("Quet the");
         cboHinhThuc.SelectedIndex = 0;
 
-        txtNguoiThu.Text = "admin";
+        txtNguoiThu.Text = DatabaseHelper.NguoiDangNhap;
         dtpNgayThu.Value = DateTime.Now;
     }
 

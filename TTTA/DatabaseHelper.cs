@@ -6,8 +6,12 @@ namespace TTTA
 {
     public class DatabaseHelper
     {
-        private static string dbFile = "trungtam.db";
+        //file db luon nam canh file .exe, chay tu dau cung dung 1 file
+        private static string dbFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "trungtam.db");
         private static string connString = $"Data Source={dbFile}";
+
+        //ten tai khoan dang dang nhap, dung de ghi nguoi thu tien
+        public static string NguoiDangNhap = "admin";
 
         public static SqliteConnection GetConnection()
         {
@@ -309,9 +313,9 @@ namespace TTTA
                 ('Hoc vien cu', 10, 'Giam 10% cho hoc vien cu'),
                 ('Dang ky nhom', 15, 'Giam 15% nhom 3 nguoi');
 
-                INSERT INTO LopHoc (TenLop, MaKhoaHoc, MaPhong, MaGV, ThuHoc, CaHoc, NgayKhaiGiang) VALUES
-                ('IELTS-6.5-K24', 2, 2, 1, 'T2-T4-T6', 'Ca 2 (19:30-21:00)', '2026-05-15'),
-                ('TOEIC-550-K12', 1, 1, 2, 'T3-T5-T7', 'Ca 1 (18:00-19:30)', '2026-05-18');
+                INSERT INTO LopHoc (TenLop, MaKhoaHoc, MaPhong, MaGV, ThuHoc, CaHoc, NgayKhaiGiang, TrangThai) VALUES
+                ('IELTS-6.5-K24', 2, 2, 1, 'T2-T4-T6', 'Ca 2 (19:30-21:00)', '2026-05-15', 'Da ket thuc'),
+                ('TOEIC-550-K12', 1, 1, 2, 'T3-T5-T7', 'Ca 1 (18:00-19:30)', '2026-05-18', 'Dang hoc');
 
                 INSERT INTO HocVien (HoTenHV, NgaySinh, GioiTinh, SoDienThoai, Email, DiaChi, LaHocVienCu) VALUES
                 ('Hoang Anh Dung', '2004-08-12', 'Nam', '0987654321', 'dung@gmail.com', 'TP.HCM', 1),
@@ -319,17 +323,21 @@ namespace TTTA
                 ('Pham Thuy Hang', '2005-09-19', 'Nu', '0978445566', 'hang@gmail.com', 'Binh Duong', 0);
 
                 INSERT INTO DangKyHoc (MaHV, MaLop, NgayDangKy, MaUuDai, TongHocPhi, SoTienGiam, HocPhiPhaiDong, DaDong, ConNo, TrangThaiDong) VALUES
-                (1, 1, '2026-05-01', 2, 8500000, 850000, 7650000, 3825000, 3825000, 'Dong nhieu dot'),
+                (1, 1, '2026-05-01', 2, 8500000, 850000, 7650000, 7650000, 0, 'Hoan tat'),
                 (2, 2, '2026-05-02', 1, 4500000, 0, 4500000, 2000000, 2500000, 'Dong nhieu dot'),
                 (3, 1, '2026-05-03', 1, 8500000, 0, 8500000, 8500000, 0, 'Hoan tat');
 
                 INSERT INTO PhieuThuHocPhi (MaDangKy, DotDong, NgayThu, SoTienThu, HinhThucThanhToan, NguoiThu, GhiChu) VALUES
                 (1, 1, '2026-05-01', 3825000, 'Chuyen khoan', 'letan', 'Thu dot 1 lop IELTS'),
                 (2, 1, '2026-05-02', 2000000, 'Tien mat', 'letan', 'Thu dot 1 lop TOEIC'),
+                (1, 2, '2026-06-01', 3825000, 'Chuyen khoan', 'letan', 'Thu dot 2 lop IELTS'),
                 (3, 1, '2026-05-03', 8500000, 'Tien mat', 'admin', 'Dong du 1 lan');
 
                 INSERT INTO DiemDanh (MaLop, MaHV, NgayDiemDanh, BuoiSo, TrangThai, DaNhacNho, GhiChu) VALUES
                 (1, 1, '2026-05-15', 1, 'Co mat', 0, 'Dung gio'),
+                (1, 1, '2026-05-18', 2, 'Co mat', 0, ''),
+                (1, 1, '2026-05-20', 3, 'Co mat', 0, ''),
+                (1, 1, '2026-05-22', 4, 'Co mat', 0, ''),
                 (1, 3, '2026-05-15', 1, 'Vang khong phep', 0, 'Nghi buoi 1'),
                 (1, 3, '2026-05-18', 2, 'Vang khong phep', 0, 'Nghi buoi 2'),
                 (1, 3, '2026-05-20', 3, 'Vang co phep', 1, 'Xin nghi om'),

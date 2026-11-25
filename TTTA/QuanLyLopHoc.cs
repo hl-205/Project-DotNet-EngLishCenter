@@ -223,6 +223,17 @@ public partial class QuanLyLopHoc : Form
         {
             conn.Open();
 
+            //phong dang sua chua thi khong mo lop moi duoc
+            using (var cmdPhong = new SqliteCommand("SELECT TrangThai FROM PhongHoc WHERE MaPhong = @phong", conn))
+            {
+                cmdPhong.Parameters.AddWithValue("@phong", maPhong);
+                if (Convert.ToString(cmdPhong.ExecuteScalar()) != "Hoat dong")
+                {
+                    MessageBox.Show("Phòng học này đang sửa chữa, vui lòng chọn phòng khác!", "Thông báo");
+                    return;
+                }
+            }
+
             //kiem tra phong hoc hoac giang vien co bi trung lich voi cac lop chua ket thuc khong
             string sqlCheck = @"
                 SELECT COUNT(*) FROM LopHoc

@@ -222,7 +222,7 @@ public partial class XepLichHoc : Form
 
             //phong phai du cho cho si so toi da cua lop
             string sqlSucChua = @"
-                SELECT ph.TenPhong, ph.SucChua, lh.SiSoToiDa FROM PhongHoc ph, LopHoc lh
+                SELECT ph.TenPhong, ph.SucChua, ph.TrangThai, lh.SiSoToiDa FROM PhongHoc ph, LopHoc lh
                 WHERE ph.MaPhong = @phong AND lh.MaLop = @maLop";
             using (var cmd = new SqliteCommand(sqlSucChua, conn))
             {
@@ -230,10 +230,19 @@ public partial class XepLichHoc : Form
                 cmd.Parameters.AddWithValue("@maLop", maLopDangChon);
                 using (var reader = cmd.ExecuteReader())
                 {
-                    if (reader.Read() && Convert.ToInt32(reader["SucChua"]) < Convert.ToInt32(reader["SiSoToiDa"]))
+                    if (reader.Read())
                     {
-                        dt.Rows.Add(txtTenLop.Text, thuHoc, caHoc,
-                            "Phòng " + reader["TenPhong"] + " chỉ chứa " + reader["SucChua"] + " người, lớp tối đa " + reader["SiSoToiDa"] + " học viên");
+                        if (Convert.ToInt32(reader["SucChua"]) < Convert.ToInt32(reader["SiSoToiDa"]))
+                        {
+                            dt.Rows.Add(txtTenLop.Text, thuHoc, caHoc,
+                                "Phòng " + reader["TenPhong"] + " chỉ chứa " + reader["SucChua"] + " người, lớp tối đa " + reader["SiSoToiDa"] + " học viên");
+                        }
+
+                        //phong dang sua chua thi khong xep lop vao duoc
+                        if (reader["TrangThai"].ToString() != "Hoat dong")
+                        {
+                            dt.Rows.Add(txtTenLop.Text, thuHoc, caHoc, "Phòng " + reader["TenPhong"] + " đang sửa chữa");
+                        }
                     }
                 }
             }
