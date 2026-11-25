@@ -70,7 +70,7 @@ partial class XetDuyetChungNhan
         this.lblTongKet.AutoSize = true;
         this.lblTongKet.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
 
-        this.lblDieuKien.Text = "Điều kiện cấp chứng nhận: không bị cấm thi, ĐTB từ 5 trở lên và đã đóng đủ học phí";
+        this.lblDieuKien.Text = "Điều kiện cấp chứng nhận: lớp đã kết thúc, không bị cấm thi, ĐTB từ 5 trở lên và đã đóng đủ học phí";
         this.lblDieuKien.Location = new System.Drawing.Point(15, 60);
         this.lblDieuKien.AutoSize = true;
         this.lblDieuKien.ForeColor = System.Drawing.Color.DimGray;

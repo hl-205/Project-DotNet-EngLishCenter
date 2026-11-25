@@ -79,7 +79,7 @@ public partial class FormDangNhap : Form
         {
             conn.Open();
             string sql = @"
-                SELECT HoTen, VaiTro
+                SELECT HoTen, VaiTro, IFNULL(TrangThai, 'Hoạt động') AS TrangThai
                 FROM TaiKhoan
                 WHERE TenDangNhap = @tenDN AND MatKhau = @matKhau AND VaiTro = @vaiTro
                 LIMIT 1";
@@ -94,6 +94,14 @@ public partial class FormDangNhap : Form
                 {
                     if (reader.Read())
                     {
+                        //tai khoan bi admin khoa thi khong cho vao
+                        if (reader["TrangThai"].ToString() == "Đã khóa")
+                        {
+                            MessageBox.Show("Tài khoản này đã bị khóa, vui lòng liên hệ quản trị viên!", "Đăng nhập thất bại",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            return;
+                        }
+
                         TenDangNhap = tenDN;
                         HoTen = reader["HoTen"].ToString() ?? "";
                         VaiTro = reader["VaiTro"].ToString() ?? "";
